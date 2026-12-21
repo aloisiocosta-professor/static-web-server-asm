@@ -35,6 +35,8 @@ jobs:
           path: |
             dist/mbedtls-3.6.8.tar.bz2
             dist/tls-*
+            dist/codec-tls-*
+            dist/libdeflate-1.27.tar.gz
           key: tls-${{ matrix.target }}-${{ hashFiles('tools/build.py') }}
       - if: runner.os == 'Linux'
         run: |
@@ -84,6 +86,6 @@ jobs:
           set -eu
           [[ "$VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           test "$(ls sws-* | wc -l)" = 5
-          cp ../MBEDTLS-LICENSE.txt .
-          sha256sum sws-* MBEDTLS-LICENSE.txt > SHA256SUMS
-          gh release create "$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes sws-* SHA256SUMS MBEDTLS-LICENSE.txt
+          cp ../MBEDTLS-LICENSE.txt ../LIBDEFLATE-LICENSE.txt .
+          sha256sum sws-* MBEDTLS-LICENSE.txt LIBDEFLATE-LICENSE.txt > SHA256SUMS
+          gh release create "$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes sws-* SHA256SUMS MBEDTLS-LICENSE.txt LIBDEFLATE-LICENSE.txt

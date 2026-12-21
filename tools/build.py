@@ -36,5 +36,21 @@ for kind in ["ssl_config","ssl_context","entropy_context","ctr_drbg_context","x5
 subprocess.run([cc,"-x","c","-std=c11","-fsyntax-only","-I"+str(src/"include"),"-"],input=checks.encode(),check=True)
 names=["mbedtls","mbedx509","mbedcrypto","everest","p256m"]
 libs=[str(next(build.rglob(n+".lib" if windows else "lib"+n+".a"))) for n in names]
+codec="libdeflate-1.27"
+codecfile=folder/(codec+".tar.gz")
+if not codecfile.exists():
+    run("curl.exe" if windows else "curl","-fsSL","--retry","3",
+        f"https://github.com/ebiggers/libdeflate/releases/download/v1.27/{codecfile.name}",
+        "-o",str(codecfile))
+if hashlib.sha256(codecfile.read_bytes()).hexdigest()!="fd87458fadf2cbac51d66762c81f41ed7c7a2bb42047f3c4e6cb74675bae9c72":
+    raise ValueError("Unexpected libdeflate digest")
+if not (folder/codec).exists():
+    run("tar","-xf",str(codecfile),"-C",str(folder))
+defbuild=folder/("codec-"+build.name)
+run("cmake","-S",str(folder/codec),"-B",str(defbuild),*opts,
+    "-DLIBDEFLATE_BUILD_SHARED_LIB=OFF","-DLIBDEFLATE_BUILD_GZIP=OFF",
+    "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded")
+run("cmake","--build",str(defbuild),"--config","Release","--parallel","4")
+libs.append(str(next(defbuild.rglob("deflatestatic.lib" if windows else "libdeflate.a"))))
 flags=["-lws2_32","-lbcrypt","-llegacy_stdio_definitions"] if windows else ["-pthread","-static"]
-run(cc,"-DWITH_TLS","src/server.S","-o",out,*libs,*flags)
+run(cc,"-DWITH_COMPRESSION","-DWITH_TLS","src/server.S","-o",out,*libs,*flags)

@@ -16,6 +16,8 @@ with tempfile.TemporaryDirectory() as root:
     Path(root,"data.bin").write_bytes(payload)
     Path(root,"app.css").write_bytes(b"body{}")
     import gzip
+    dynamic = b"Assembly and HTTP. "*4096
+    Path(root,"note.txt").write_bytes(dynamic)
     compressed = gzip.compress(b"body{}")
     Path(root,"app.css.gz").write_bytes(compressed)
     Path(root,"docs").mkdir()
@@ -58,6 +60,11 @@ with tempfile.TemporaryDirectory() as root:
             h,b=exchange([f"GET /app.css HTTP/1.1\r\nAccept-Encoding: {enc}\r\n\r\n".encode()])
             assert b == data and b"Vary: Accept-Encoding" in h and b"text/css" in h
             assert (b"Content-Encoding: gzip" in h) == (data==compressed)
+        import zlib
+        for enc,decode in [("gzip",gzip.decompress),("deflate",zlib.decompress)]:
+            h,b=exchange([f"GET /note.txt HTTP/1.1\r\nAccept-Encoding: {enc}\r\n\r\n".encode()])
+            assert f"Content-Encoding: {enc}".encode() in h and decode(b)==dynamic
+            assert f"Content-Length: {len(b)}".encode() in h
         for target,status,expected in [(b"GET /data.bin?v=1",200,payload),
                                        (b"HEAD /data.bin",200,b""),
                                        (b"GET /absent",404,b"lost"),

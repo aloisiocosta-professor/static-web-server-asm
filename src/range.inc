@@ -24,7 +24,11 @@ allowrange:
  I(R,0)
  S(prefixlen)
  L(R,rangeval)
+#ifdef WITH_COMPRESSION
+ Z(trydynamic)
+#else
  Z(full_response)
+#endif
  L(A,rangeval)
  P(B,unitbytes)
  I(C,6)
@@ -149,6 +153,10 @@ unsatisfied:
  L(D,fullsize)
  FORMAT
  J(ready)
+#ifdef WITH_COMPRESSION
+trydynamic:
+#include "dynamic.inc"
+#endif
 full_response:
  P(A,headerbuf)
  P(B,normal)

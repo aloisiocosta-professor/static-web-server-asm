@@ -10,7 +10,7 @@ Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privad
 
 ## Desenvolvimento
 
-O arquivo src/abi.h adapta registradores e chamadas. src/server.S implementa o ciclo de conexão, leitura, seleção do arquivo e envio em blocos de 16 KiB. Execute python tests/http_check.py ./sws com as portas 18329 a 18333 livres. A CI usa Windows x64 e ARM64, Linux x64 e QEMU para Linux ARM64 e RISC-V 64. Windows RISC-V aguarda plataforma e ferramentas compatíveis.
+O arquivo src/abi.h adapta registradores e chamadas. src/server.S implementa o ciclo de conexão, leitura, seleção do arquivo e envio em blocos de 16 KiB. Após a compilação completa com tools/build.py, execute python tests/http_check.py ./sws com as portas 18329 a 18333 livres. A CI usa Windows x64 e ARM64, Linux x64 e QEMU para Linux ARM64 e RISC-V 64. Windows RISC-V aguarda plataforma e ferramentas compatíveis.
 
 Abra PR para main. Em Actions → Native → Run workflow, selecione main e informe uma tag inédita como v0.1.0. Após os testes, o workflow publica os cinco binários e SHA256SUMS. Mudanças incompatíveis, recursos e correções seguem SemVer. Acompanhe as lacunas nas [issues](https://github.com/aloisiocosta-professor/static-web-server-asm/issues).
 
@@ -44,7 +44,7 @@ Uma pasta sem barra final recebe redirecionamento 308. Com barra, o arquivo é i
 
 ### Arquivos pré-comprimidos
 
-Para app.css, mantenha o original e, opcionalmente, app.css.gz, app.css.br ou app.css.zst. O servidor seleciona o primeiro formato disponível explicitamente aceito sem parâmetros em Accept-Encoding. Entradas com q são ignoradas. Ainda não há compressão dinâmica. A resposta informa Vary e usa Cache-Control por tipo de arquivo.
+Para app.css, mantenha o original e, opcionalmente, app.css.gz, app.css.br ou app.css.zst. O servidor seleciona o primeiro formato disponível explicitamente aceito sem parâmetros em Accept-Encoding. Entradas com q são ignoradas. Sem variante em disco, a compilação completa usa libdeflate 1.27 para gzip ou deflate em textos de 256 bytes a 1 MiB. A representação original é mantida se o resultado não for menor. A resposta informa Vary e usa Cache-Control por tipo de arquivo.
 
 ### Operação
 
@@ -75,7 +75,7 @@ destination = "/index.html"
 
 ### HTTPS experimental
 
-Use `python tools/build.py sws` (Windows, `python tools/build.py sws.exe`) com CMake, curl, tar e o compilador da plataforma no PATH. O script confere o SHA-256 da distribuição Mbed TLS 3.6.8 e vincula as bibliotecas estáticas. Consulte MBEDTLS-LICENSE.txt. O código do servidor continua em Assembly.
+Use `python tools/build.py sws` (Windows, `python tools/build.py sws.exe`) com CMake, curl, tar e o compilador da plataforma no PATH. O script confere o SHA-256 da distribuição Mbed TLS 3.6.8 e vincula as bibliotecas estáticas. Consulte MBEDTLS-LICENSE.txt e LIBDEFLATE-LICENSE.txt. O código do servidor continua em Assembly.
 
 Execute `sws --root public --tls --tls-cert /caminho/cert.pem --tls-key /caminho/key.pem` com caminhos absolutos para arquivos PEM fora da pasta pública. Use uma chave sem senha para este teste. O modo TLS usa uma thread e HTTP/1.1. O teste `python tests/tls_check.py ./sws` requer OpenSSL na linha de comando, usa a porta 18334 e verifica duas conexões com certificado temporário.
 
