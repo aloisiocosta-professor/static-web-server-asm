@@ -7,6 +7,8 @@ outputbuf: .quad 0
 encoder: .quad 0
 maxinput: .quad 1048576
 .text
+ L(R,dynamicon)
+ Z(full_response)
  L(R,dynamicenc)
  Z(full_response)
  L(R,encfield)

@@ -8,14 +8,14 @@ workerid: .quad 0
 workersleft: .quad 3
 zeroarg: .quad 0
 #ifdef _WIN32
-timeoutval: .long 10000
+timeoutval: .quad 30000
 .balign 8
 timeoutsize: .quad 4
 #define LEVEL 65535
 #define RCV 4102
 #define SND 4101
 #else
-timeoutval: .quad 10,0
+timeoutval: .quad 30,0
 timeoutsize: .quad 16
 #define LEVEL 1
 #define RCV 20

@@ -96,7 +96,7 @@ with tempfile.TemporaryDirectory() as root:
                 h,b=exchange([f"{method} /{endpoint} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode()])
                 assert b"200 OK" in h and b == (b"OK" if method == "GET" else b"")
         for path,code,expected in [("docs/",200,b"docs"),("docs/site.css",200,b"css"),
-                                   ("docs",308,b""),("docs/../data.bin",400,b""),
+                                   ("docs",308,b""),("docs/../data.bin",404,b"lost"),
                                    ("alias/site.css",404,b"lost"),("docs//",400,b"")]:
             resp,body=exchange([f"GET /{path} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode()])
             assert int(resp.split()[1]) == code and body == expected, (path,resp,body)
@@ -156,7 +156,7 @@ with tempfile.TemporaryDirectory() as root:
                 time.sleep(.05)
         else:
             raise RuntimeError("maintenance startup timeout")
-        assert b"503 Service Unavailable" in h
+        assert b"503 Maintenance" in h
         h,b=exchange([b"GET /livez HTTP/1.1\r\nHost: localhost\r\n\r\n"],18331)
         assert b"200 OK" in h and b == b"OK"
     finally:

@@ -144,6 +144,17 @@ cfgdispatch:
  J(invalidargs)
 cfgscalar:
 #define SCALAR(key,label) L(A,cfgkey) ; P(B,key+2) ; CALL(strcmp) ; EQ(0,label)
+ SCALAR(optdynamic,cdynamic)
+ SCALAR(optsidecar,csidecar)
+ SCALAR(optcache,ccache)
+ SCALAR(opttags,ctags)
+ SCALAR(optslashed,cslashed)
+ SCALAR(opthidden,chidden)
+ SCALAR(opthost,chost)
+ SCALAR(optlimit,climit)
+ SCALAR(optidle,cidle)
+ SCALAR(optstatus,cstatus)
+ SCALAR(optindex,cindex)
  SCALAR(opttls,ctls)
  SCALAR(optcert,ccert)
  SCALAR(optkey,ckey)
@@ -158,6 +169,28 @@ cfgscalar:
  SCALAR(opterror,cerror)
  J(invalidargs)
 #define APPLY(slot) L(R,cfgval) ; S(slot) ; J(cfgcontinue)
+cdynamic:
+ APPLY(dynamicarg)
+csidecar:
+ APPLY(sidecararg)
+ccache:
+ APPLY(cachearg)
+ctags:
+ APPLY(tagsarg)
+cslashed:
+ APPLY(slashedarg)
+chidden:
+ APPLY(hiddenarg)
+chost:
+ APPLY(hostarg)
+climit:
+ APPLY(limitarg)
+cidle:
+ APPLY(idlearg)
+cstatus:
+ APPLY(statusarg)
+cindex:
+ APPLY(indexarg)
 ctls:
  APPLY(tlsarg)
 ccert:

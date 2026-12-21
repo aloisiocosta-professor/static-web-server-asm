@@ -1,7 +1,7 @@
 .data
 .balign 8
 restptr: .quad 0
-assembled: .zero 9216
+assembled: .zero 67072
 protectfields: .asciz "X-Frame-Options: DENY\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: frame-ancestors 'self'\r\nReferrer-Policy: strict-origin-when-cross-origin\r\n"
 corsfields: .asciz "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, HEAD, OPTIONS\r\nAccess-Control-Allow-Headers: origin, content-type\r\n"
 preflight: .asciz "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"

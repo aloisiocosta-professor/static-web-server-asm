@@ -30,6 +30,8 @@ star: .asciz "*\r\n"
 .text
  P(R,validatorbuf)
  ZERO(R)
+ L(R,tagson)
+ Z(checkifrange)
  L(A,fileptr)
 #ifdef _WIN32
  CALL(_fileno)
