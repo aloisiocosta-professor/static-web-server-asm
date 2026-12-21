@@ -30,3 +30,4 @@ notready:
  P(R,unavailable)
  J(header)
 regularfile:
+#include "metrics.inc"

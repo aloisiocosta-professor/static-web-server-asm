@@ -10,7 +10,7 @@ Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privad
 
 ## Desenvolvimento
 
-O arquivo src/abi.h adapta registradores e chamadas. src/server.S implementa o ciclo de conexão, leitura, seleção do arquivo e envio em blocos de 16 KiB. Execute python tests/http_check.py ./sws com as portas 18329 e 18330 livres. A CI usa Windows x64 e ARM64, Linux x64 e QEMU para Linux ARM64 e RISC-V 64. Windows RISC-V aguarda plataforma e ferramentas compatíveis.
+O arquivo src/abi.h adapta registradores e chamadas. src/server.S implementa o ciclo de conexão, leitura, seleção do arquivo e envio em blocos de 16 KiB. Execute python tests/http_check.py ./sws com as portas 18329 a 18331 livres. A CI usa Windows x64 e ARM64, Linux x64 e QEMU para Linux ARM64 e RISC-V 64. Windows RISC-V aguarda plataforma e ferramentas compatíveis.
 
 Abra PR para main. Em Actions → Native → Run workflow, selecione main e informe uma tag inédita como v0.1.0. Após os testes, o workflow publica os cinco binários e SHA256SUMS. Mudanças incompatíveis, recursos e correções seguem SemVer. Acompanhe as lacunas nas [issues](https://github.com/aloisiocosta-professor/static-web-server-asm/issues).
 
@@ -45,3 +45,10 @@ Uma pasta sem barra final recebe redirecionamento 308. Com barra, o arquivo é i
 ### Arquivos pré-comprimidos
 
 Para app.css, mantenha o original e, opcionalmente, app.css.gz, app.css.br ou app.css.zst. O servidor seleciona o primeiro formato disponível explicitamente aceito sem parâmetros em Accept-Encoding. Entradas com q são ignoradas. Ainda não há compressão dinâmica. A resposta informa Vary e usa Cache-Control por tipo de arquivo.
+
+### Operação
+
+- --metrics ou SERVER_METRICS=true habilita /metrics com o contador global de conexões no formato Prometheus.
+- --maintenance-mode ou SERVER_MAINTENANCE_MODE=true responde com 503 para conteúdo sem interromper sondas e métricas habilitadas.
+- --security-headers ou SERVER_SECURITY_HEADERS=true adiciona X-Frame-Options, X-Content-Type-Options, Content-Security-Policy e Referrer-Policy.
+- --cors-allow-origins ou SERVER_CORS_ALLOW_ORIGINS aceita apenas o valor * nesta versão. Essa opção permite todas as origens. Use apenas com conteúdo público.

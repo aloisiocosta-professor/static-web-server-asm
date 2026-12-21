@@ -9,6 +9,26 @@ rootarg: .quad 0
 portarg: .quad 0
 healtharg: .quad 0
 healthon: .quad 0
+.balign 8
+metricsarg: .quad 0
+metricson: .quad 0
+optmetrics: .asciz "--metrics"
+envmetrics: .asciz "SERVER_METRICS"
+.balign 8
+maintenancearg: .quad 0
+maintenanceon: .quad 0
+optmaintenance: .asciz "--maintenance-mode"
+envmaintenance: .asciz "SERVER_MAINTENANCE_MODE"
+.balign 8
+protectarg: .quad 0
+protecton: .quad 0
+optprotect: .asciz "--security-headers"
+envprotect: .asciz "SERVER_SECURITY_HEADERS"
+.balign 8
+corsarg: .quad 0
+corson: .quad 0
+optcors: .asciz "--cors-allow-origins"
+envcors: .asciz "SERVER_CORS_ALLOW_ORIGINS"
 optfallback: .asciz "--page-fallback"
 opterror: .asciz "--page404"
 envfallback: .asciz "SERVER_FALLBACK_PAGE"
@@ -30,11 +50,23 @@ readypath: .asciz "readyz"
 probeget: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: 2\r\n\r\nOK"
 probehead: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n"
 unavailable: .asciz "HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
-usage: .asciz "sws [-d|--root DIR] [-p|--port 1..65535] [--health] [--page404 FILE] [--page-fallback FILE]\nEnvironment: SERVER_ROOT, SERVER_PORT, SERVER_HEALTH=true|false\nDefault: 127.0.0.1:18089, current directory"
+usage: .asciz "sws [-d|--root DIR] [-p|--port 1..65535] [--health]\n    [--metrics] [--maintenance-mode] [--security-headers] [--cors-allow-origins *] [--page404 FILE] [--page-fallback FILE]\nEnvironment: SERVER_ROOT, SERVER_PORT, SERVER_HEALTH=true|false\nDefault: 127.0.0.1:18089, current directory"
 .text
 /* argv is null terminated on all five ABIs. Read environment first. */
  MOVE(R,B)
  S(argptr)
+ P(A,envmetrics)
+ CALL(getenv)
+ S(metricsarg)
+ P(A,envmaintenance)
+ CALL(getenv)
+ S(maintenancearg)
+ P(A,envprotect)
+ CALL(getenv)
+ S(protectarg)
+ P(A,envcors)
+ CALL(getenv)
+ S(corsarg)
  P(A,envfallback)
  CALL(getenv)
  S(fallbackarg)
@@ -56,6 +88,10 @@ nextarg:
  NEXTARG
  Z(configure)
  S(argvalue)
+ OPTION(optmetrics,setmetrics)
+ OPTION(optmaintenance,setmaintenance)
+ OPTION(optprotect,setprotect)
+ OPTION(optcors,setcors)
  OPTION(optfallback,setfallback)
  OPTION(opterror,seterror)
  OPTION(optroot,setroot)
@@ -70,6 +106,21 @@ sethealth:
  P(R,trueval)
  S(healtharg)
  J(nextarg)
+setmetrics:
+ P(R,trueval)
+ S(metricsarg)
+ J(nextarg)
+setmaintenance:
+ P(R,trueval)
+ S(maintenancearg)
+ J(nextarg)
+setprotect:
+ P(R,trueval)
+ S(protectarg)
+ J(nextarg)
+setcors:
+ P(R,corsarg)
+ J(valuearg)
 setfallback:
  P(R,fallbackarg)
  J(valuearg)
@@ -89,6 +140,59 @@ valuearg:
  STOREPTR(B)
  J(nextarg)
 configure:
+ L(R,metricsarg)
+ Z(metricsvalid)
+ L(A,metricsarg)
+ P(B,falseval)
+ CALL(strcmp)
+ EQ(0,metricsvalid)
+ L(A,metricsarg)
+ P(B,trueval)
+ CALL(strcmp)
+ EQ(0,enablemetrics)
+ J(invalidargs)
+enablemetrics:
+ I(R,1)
+ S(metricson)
+metricsvalid:
+ L(R,maintenancearg)
+ Z(maintenancevalid)
+ L(A,maintenancearg)
+ P(B,falseval)
+ CALL(strcmp)
+ EQ(0,maintenancevalid)
+ L(A,maintenancearg)
+ P(B,trueval)
+ CALL(strcmp)
+ EQ(0,enablemaintenance)
+ J(invalidargs)
+enablemaintenance:
+ I(R,1)
+ S(maintenanceon)
+maintenancevalid:
+ L(R,protectarg)
+ Z(protectvalid)
+ L(A,protectarg)
+ P(B,falseval)
+ CALL(strcmp)
+ EQ(0,protectvalid)
+ L(A,protectarg)
+ P(B,trueval)
+ CALL(strcmp)
+ EQ(0,enableprotect)
+ J(invalidargs)
+enableprotect:
+ I(R,1)
+ S(protecton)
+protectvalid:
+ L(R,corsarg)
+ Z(corsvalid)
+ L(A,corsarg)
+ P(B,wildcard)
+ CALL(strcmp)
+ EQ(0,corsvalid)
+ J(invalidargs)
+corsvalid:
  L(R,healtharg)
  Z(rootconfig)
  L(A,healtharg)
