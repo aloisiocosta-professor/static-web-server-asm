@@ -1,0 +1,38 @@
+import os, socket, subprocess, sys, tempfile, time
+from pathlib import Path
+
+def exchange(parts):
+    with socket.create_connection(("127.0.0.1",18089), timeout=4) as s:
+        for part in parts:
+            s.sendall(part)
+        data = bytearray()
+        while block := s.recv(65536):
+            data.extend(block)
+        return bytes(data).split(b"\r\n\r\n",1)
+
+with tempfile.TemporaryDirectory() as root:
+    payload = bytes(range(256))*257
+    Path(root,"index.html").write_bytes(b"home")
+    Path(root,"data.bin").write_bytes(payload)
+    p = subprocess.Popen([*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve())], cwd=root)
+    try:
+        for _ in range(100):
+            assert p.poll() is None, "server stopped"
+            try:
+                h,b = exchange([b"GET / HTTP/1.1\r\n",b"Host: localhost\r\n\r\n"])
+                break
+            except ConnectionRefusedError:
+                time.sleep(.05)
+        else:
+            raise RuntimeError("startup timeout")
+        assert b == b"home" and b"text/html" in h
+        for target,status,expected in [(b"GET /data.bin?v=1",200,payload),
+                                       (b"HEAD /data.bin",200,b""),
+                                       (b"GET /absent",404,b""),
+                                       (b"GET /sub/file",400,b"")]:
+            h,b = exchange([target+b" HTTP/1.1\r\nHost: localhost\r\n\r\n"])
+            assert int(h.split()[1]) == status and b == expected, (target,h,len(b))
+        print("HTTP smoke tests passed")
+    finally:
+        p.terminate()
+        p.wait(timeout=5)

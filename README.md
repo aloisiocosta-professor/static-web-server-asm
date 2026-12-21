@@ -1,0 +1,17 @@
+# Static Web Server Assembly
+
+Port experimental independente em Assembly com macros do pré-processador, libc e Winsock ou sockets POSIX. Referências [v2.44.4](https://github.com/static-web-server/static-web-server/releases/tag/v2.44.4) e [v3.0.0-beta.6](https://github.com/static-web-server/static-web-server/releases/tag/v3.0.0-beta.6). Versões próprias.
+
+## Execução local
+
+Compile no Linux com `gcc -static src/server.S -o sws` ou no Windows com LLVM e MSVC usando `clang src/server.S -o sws.exe -lws2_32`. Entre em public e execute `../sws` ou `..\sws.exe`. Para binários Linux baixados, conceda permissão de execução com chmod +x. Acesse http://127.0.0.1:18089/.
+
+Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privados ou dispositivos. Experimento local sequencial, sem TLS, isolamento, timeout ou validação HTTP completa. Uma conexão lenta bloqueia as demais. GET e HEAD aceitam arquivos na raiz com nomes ASCII simples. A rota / usa index.html. HTML e dados binários são os dois tipos disponíveis.
+
+## Desenvolvimento
+
+O arquivo src/abi.h adapta registradores e chamadas. src/server.S implementa o ciclo de conexão, leitura, seleção do arquivo e envio em blocos de 16 KiB. Execute python tests/http_check.py ./sws com a porta livre. A CI usa Windows x64 e ARM64, Linux x64 e QEMU para Linux ARM64 e RISC-V 64. Windows RISC-V aguarda plataforma e ferramentas compatíveis.
+
+Abra PR para main. Em Actions → Native → Run workflow, selecione main e informe uma tag inédita como v0.1.0. Após os testes, o workflow publica os cinco binários e SHA256SUMS. Mudanças incompatíveis, recursos e correções seguem SemVer. Acompanhe as lacunas nas [issues](../../issues).
+
+[GitIngest](https://gitingest.com/aloisiocosta-professor/static-web-server-asm) · [GitReverse](https://www.gitreverse.com/aloisiocosta-professor/static-web-server-asm) · [GitDiagram](https://gitdiagram.com/aloisiocosta-professor/static-web-server-asm)

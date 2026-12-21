@@ -1,0 +1,73 @@
+name: Native
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: SemVer tag (vMAJOR.MINOR.PATCH)
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, target: linux-x86_64, cc: gcc}
+          - {os: ubuntu-24.04, target: linux-arm64, cc: aarch64-linux-gnu-gcc, packages: gcc-aarch64-linux-gnu qemu-user, emulator: qemu-aarch64}
+          - {os: ubuntu-24.04, target: linux-riscv64, cc: riscv64-linux-gnu-gcc, packages: gcc-riscv64-linux-gnu qemu-user, emulator: qemu-riscv64}
+          - {os: windows-2025, target: windows-x86_64.exe}
+          - {os: windows-11-arm, target: windows-arm64.exe}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: matrix.packages
+        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.packages }}
+      - if: runner.os == 'Linux'
+        run: |
+          ${{ matrix.cc }} -static src/server.S -o sws-${{ matrix.target }}
+          python3 tests/http_check.py ${{ matrix.emulator }} sws-${{ matrix.target }}
+      - if: runner.os == 'Windows'
+        run: |
+          clang src/server.S -o sws-${{ matrix.target }} -lws2_32
+          if ($LASTEXITCODE) { exit 1 }
+          python tests/http_check.py sws-${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sws-${{ matrix.target }}
+          path: sws-${{ matrix.target }}
+          if-no-files-found: error
+  gate:
+    if: always()
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.build.result }}" = success
+  release:
+    needs: gate
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: dist
+      - working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -eu
+          [[ "$VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          test "$(ls sws-* | wc -l)" = 5
+          sha256sum sws-* > SHA256SUMS
+          gh release create "$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes sws-* SHA256SUMS
