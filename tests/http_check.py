@@ -95,6 +95,15 @@ with tempfile.TemporaryDirectory() as root:
             assert int(resp.split()[1]) == code and body == expected, (path,resp,body)
             if code == 308:
                 assert b"Location: /docs/" in resp
+        from concurrent.futures import ThreadPoolExecutor
+        with socket.create_connection(("127.0.0.1",18329),timeout=3) as slow:
+            slow.sendall(b"GET / HTTP/1.1\r\n")
+            def parallel(i):
+                req = f"GET /data.bin HTTP/1.1\r\nRange: bytes={i}-{i+17500}\r\n\r\n"
+                resp,body=exchange([req.encode()])
+                assert b"206 Partial Content" in resp and body == payload[i:i+17501]
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                list(pool.map(parallel,range(48)))
         print("HTTP smoke tests passed")
     finally:
         p.terminate()

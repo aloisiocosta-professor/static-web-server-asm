@@ -8,6 +8,7 @@
 #endif
 .data
 .balign 8
+datastart:
 listener: .quad 0
 client: .quad 0
 fileptr: .quad 0
@@ -62,6 +63,7 @@ invalid: .asciz "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length
 .globl main
 main:
  ENTER
+ I(DELTA,0)
 #include "config.inc"
 #ifdef _WIN32
  I(A,514)
@@ -86,6 +88,7 @@ start:
  I(B,32)
  CALL(listen)
  EQ(-1,fail)
+#include "workers.inc"
 nextclient:
  L(A,listener)
  I(B,0)
@@ -95,6 +98,9 @@ nextclient:
  S(client)
  I(R,0)
  S(fileptr)
+ TIMEOUT(RCV)
+ TIMEOUT(SND)
+ I(R,0)
  S(headonly)
  S(remaining)
 receive:
@@ -360,6 +366,9 @@ disconnect:
 fail:
  I(A,1)
  CALL(exit)
+.data
+.balign 8
+dataend:
 #ifndef _WIN32
 .section .note.GNU-stack,"",@progbits
 #endif

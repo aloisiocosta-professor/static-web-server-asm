@@ -3,6 +3,7 @@
 .data
 .balign 8
 statbuf: .zero 256
+tmstorage: .zero 128
 fileticks: .quad 0
 epochdiff: .quad 116444736000000000
 billion: .quad 1000000000
@@ -82,7 +83,8 @@ statok:
  ADD(R,B)
  S(nanotime)
  P(A,mtime)
- CALL(gmtime)
+ P(B,tmstorage)
+ CALL(gmtime_r)
 #endif
  Z(skipvalidators)
  MOVE(D,R)

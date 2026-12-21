@@ -70,7 +70,8 @@ attributes:
  J(notfound)
 attr_ok:
 #if defined(__x86_64__)
- mov eax,dword ptr [rip+statbuf+24]
+ P(B,statbuf)
+ mov eax,dword ptr [B+24]
  and eax,61440
 #elif defined(__aarch64__)
  P(B,statbuf)
