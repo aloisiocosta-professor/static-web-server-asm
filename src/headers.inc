@@ -2,6 +2,8 @@
  S(headerend)
  I(R,0)
  S(rangeval)
+ S(fetchdest)
+ S(retrykind)
  S(ifrangeptr)
  S(ifnone)
  S(ifmatch)
@@ -21,6 +23,7 @@ another:
  ADD(R,B)
  S(lineptr)
 #define HEADER(key,len,label) L(A,lineptr) ; P(B,key) ; I(C,len) ; CASECMP ; EQ(0,label)
+ HEADER(destname,15,savedest)
  HEADER(ifrange,9,saveifrange)
  HEADER(rangekey,6,saverange)
  HEADER(nonename,14,savenone)
@@ -29,6 +32,8 @@ another:
  L(R,lineptr)
  J(scanline)
 #define VALUE(len,slot) L(R,lineptr) ; I(B,len) ; ADD(R,B) ; S(slot) ; L(A,slot) ; P(B,spaces) ; CALL(strspn) ; L(B,slot) ; ADD(R,B) ; S(slot) ; L(R,lineptr) ; J(scanline)
+savedest:
+ VALUE(15,fetchdest)
 saveifrange:
  VALUE(9,ifrangeptr)
 saverange:

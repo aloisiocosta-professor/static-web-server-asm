@@ -157,20 +157,7 @@ parse:
  ZERO(R)
 checkname:
 #include "health.inc"
- L(A,cursor)
- CALL(strlen)
- Z(home)
- S(remaining)
- L(A,cursor)
- P(B,allowed)
- CALL(strspn)
- L(B,remaining)
- SUB(R,B)
- Z(openfile)
- J(badrequest)
-home:
- P(R,indexname)
- S(cursor)
+#include "paths.inc"
 openfile:
  L(A,cursor)
  I(B,46)
@@ -298,6 +285,7 @@ measure:
 #endif
 #include "range.inc"
 notfound:
+#include "error.inc"
  I(R,1)
  S(headonly)
  P(R,missing)

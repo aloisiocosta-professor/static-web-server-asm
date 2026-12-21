@@ -1,8 +1,8 @@
 import os, socket, subprocess, sys, tempfile, time
 from pathlib import Path
 
-def exchange(parts):
-    with socket.create_connection(("127.0.0.1",18329), timeout=4) as s:
+def exchange(parts,port=18329):
+    with socket.create_connection(("127.0.0.1",port), timeout=4) as s:
         for part in parts:
             s.sendall(part)
         data = bytearray()
@@ -15,6 +15,12 @@ with tempfile.TemporaryDirectory() as root:
     Path(root,"index.html").write_bytes(b"home")
     Path(root,"data.bin").write_bytes(payload)
     Path(root,"app.css").write_bytes(b"body{}")
+    Path(root,"docs").mkdir()
+    Path(root,"docs/index.html").write_bytes(b"docs")
+    Path(root,"docs/site.css").write_bytes(b"css")
+    if os.name != "nt":
+        Path(root,"alias").symlink_to("docs", target_is_directory=True)
+    Path(root,"404.html").write_bytes(b"lost")
     p = subprocess.Popen([*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve()),"--root",root,"--port","18329","--health"], env={**os.environ,"SERVER_PORT":"18090","SERVER_HEALTH":"false","SERVER_ROOT":"absent"})
     try:
         for _ in range(100):
@@ -46,8 +52,8 @@ with tempfile.TemporaryDirectory() as root:
         assert b"text/css" in h and b == b"body{}"
         for target,status,expected in [(b"GET /data.bin?v=1",200,payload),
                                        (b"HEAD /data.bin",200,b""),
-                                       (b"GET /absent",404,b""),
-                                       (b"GET /sub/file",400,b"")]:
+                                       (b"GET /absent",404,b"lost"),
+                                       (b"GET /sub/file",404,b"lost")]:
             h,b = exchange([target+b" HTTP/1.1\r\nHost: localhost\r\n\r\n"])
             if status == 200:
                 assert f"Content-Length: {len(payload)}".encode() in h
@@ -74,7 +80,38 @@ with tempfile.TemporaryDirectory() as root:
             for method in ("GET","HEAD"):
                 h,b=exchange([f"{method} /{endpoint} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode()])
                 assert b"200 OK" in h and b == (b"OK" if method == "GET" else b"")
+        for path,code,expected in [("docs/",200,b"docs"),("docs/site.css",200,b"css"),
+                                   ("docs",308,b""),("docs/../data.bin",400,b""),
+                                   ("alias/site.css",404,b"lost"),("docs//",400,b"")]:
+            resp,body=exchange([f"GET /{path} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode()])
+            assert int(resp.split()[1]) == code and body == expected, (path,resp,body)
+            if code == 308:
+                assert b"Location: /docs/" in resp
         print("HTTP smoke tests passed")
+    finally:
+        p.terminate()
+        p.wait(timeout=5)
+    settings = {**os.environ,"SERVER_ROOT":root,"SERVER_PORT":"18330",
+                "SERVER_FALLBACK_PAGE":"index.html","SERVER_ERROR_PAGE_404":"404.html",
+                "SERVER_HEALTH":"true"}
+    p = subprocess.Popen([*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve())],env=settings)
+    try:
+        for target,dest,status,expected in [
+                ("route","",200,b"home"),("file.js","",404,b"lost"),
+                ("route","script",404,b"lost"),("route","empty",404,b"lost"),
+                ("user.name","document",200,b"home"),("readyz","",200,b"OK")]:
+            extra = f"Sec-Fetch-Dest: {dest}\r\n" if dest else ""
+            req=f"GET /{target} HTTP/1.1\r\nHost: localhost\r\n{extra}\r\n"
+            for _ in range(100):
+                assert p.poll() is None
+                try:
+                    h,b=exchange([req.encode()],18330)
+                    break
+                except ConnectionRefusedError:
+                    time.sleep(.05)
+            else:
+                raise RuntimeError("fallback startup timeout")
+            assert int(h.split()[1])==status and b==expected,(target,h,b)
     finally:
         p.terminate()
         p.wait(timeout=5)

@@ -4,6 +4,17 @@
  S(budget)
  L(A,fileptr)
  CALL(rewind)
+ L(R,retrykind)
+ EQ(2,customerror)
+ J(withvalidators)
+customerror:
+ P(A,headerbuf)
+ I(B,512)
+ P(C,errfmt)
+ L(D,budget)
+ FORMAT
+ J(ready)
+withvalidators:
 #include "validators.inc"
  L(R,headonly)
  Z(allowrange)

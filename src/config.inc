@@ -3,10 +3,16 @@
 argptr: .quad 0
 argvalue: .quad 0
 destination: .quad 0
+fallbackarg: .quad 0
+errorarg: .quad 0
 rootarg: .quad 0
 portarg: .quad 0
 healtharg: .quad 0
 healthon: .quad 0
+optfallback: .asciz "--page-fallback"
+opterror: .asciz "--page404"
+envfallback: .asciz "SERVER_FALLBACK_PAGE"
+enverror: .asciz "SERVER_ERROR_PAGE_404"
 optroot: .asciz "--root"
 optport: .asciz "--port"
 opthealth: .asciz "--health"
@@ -24,11 +30,17 @@ readypath: .asciz "readyz"
 probeget: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: 2\r\n\r\nOK"
 probehead: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n"
 unavailable: .asciz "HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
-usage: .asciz "sws [-d|--root DIR] [-p|--port 1..65535] [--health]\nEnvironment: SERVER_ROOT, SERVER_PORT, SERVER_HEALTH=true|false\nDefault: 127.0.0.1:18089, current directory"
+usage: .asciz "sws [-d|--root DIR] [-p|--port 1..65535] [--health] [--page404 FILE] [--page-fallback FILE]\nEnvironment: SERVER_ROOT, SERVER_PORT, SERVER_HEALTH=true|false\nDefault: 127.0.0.1:18089, current directory"
 .text
 /* argv is null terminated on all five ABIs. Read environment first. */
  MOVE(R,B)
  S(argptr)
+ P(A,envfallback)
+ CALL(getenv)
+ S(fallbackarg)
+ P(A,enverror)
+ CALL(getenv)
+ S(errorarg)
  P(A,envroot)
  CALL(getenv)
  S(rootarg)
@@ -44,6 +56,8 @@ nextarg:
  NEXTARG
  Z(configure)
  S(argvalue)
+ OPTION(optfallback,setfallback)
+ OPTION(opterror,seterror)
  OPTION(optroot,setroot)
  OPTION(shortroot,setroot)
  OPTION(optport,setport)
@@ -56,6 +70,12 @@ sethealth:
  P(R,trueval)
  S(healtharg)
  J(nextarg)
+setfallback:
+ P(R,fallbackarg)
+ J(valuearg)
+seterror:
+ P(R,errorarg)
+ J(valuearg)
 setroot:
  P(R,rootarg)
  J(valuearg)
