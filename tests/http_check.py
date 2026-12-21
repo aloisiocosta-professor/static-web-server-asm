@@ -137,3 +137,21 @@ with tempfile.TemporaryDirectory() as root:
     finally:
         p.terminate()
         p.wait(timeout=5)
+    p = subprocess.Popen([*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve()),
+                          "--port","18331","--maintenance-mode","--health"],cwd=root)
+    try:
+        for _ in range(100):
+            assert p.poll() is None
+            try:
+                h,b=exchange([b"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n"],18331)
+                break
+            except ConnectionRefusedError:
+                time.sleep(.05)
+        else:
+            raise RuntimeError("maintenance startup timeout")
+        assert b"503 Service Unavailable" in h
+        h,b=exchange([b"GET /livez HTTP/1.1\r\nHost: localhost\r\n\r\n"],18331)
+        assert b"200 OK" in h and b == b"OK"
+    finally:
+        p.terminate()
+        p.wait(timeout=5)
