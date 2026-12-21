@@ -88,6 +88,13 @@ start:
  I(B,32)
  CALL(listen)
  EQ(-1,fail)
+#ifdef WITH_TLS
+#include "tls.inc"
+#else
+ L(R,tlsarg)
+ Z(spawnworker)
+ J(invalidargs)
+#endif
 #include "workers.inc"
 nextclient:
  L(A,listener)
@@ -101,6 +108,26 @@ nextclient:
  S(fileptr)
  TIMEOUT(RCV)
  TIMEOUT(SND)
+#ifdef WITH_TLS
+ L(R,tlson)
+ Z(connected)
+ P(A,tlssession)
+ CALL(mbedtls_ssl_session_reset)
+ EQ(0,setbio)
+ J(disconnect)
+setbio:
+ P(A,tlssession)
+ P(B,client)
+ P(C,mbedtls_net_send)
+ P(D,mbedtls_net_recv)
+ EXTRAS(zeroarg,zeroarg)
+ CALL(mbedtls_ssl_set_bio)
+ P(A,tlssession)
+ CALL(mbedtls_ssl_handshake)
+ EQ(0,connected)
+ J(disconnect)
+connected:
+#endif
  I(R,0)
  S(headonly)
  S(remaining)
@@ -114,7 +141,17 @@ receive:
  I(C,0)
  ADD(C,D)
  I(D,0)
+#ifdef WITH_TLS
+ L(R,tlson)
+ Z(plainrecv)
+ P(A,tlssession)
+ CALL(mbedtls_ssl_read)
+ J(received)
+plainrecv:
+ L(A,client)
+#endif
  CALL(recv)
+received:
  BAD(done)
  L(B,remaining)
  ADD(R,B)
@@ -352,7 +389,17 @@ writebuf:
  L(B,cursor)
  L(C,remaining)
  I(D,FLAGS)
+#ifdef WITH_TLS
+ L(R,tlson)
+ Z(plainsend)
+ P(A,tlssession)
+ CALL(mbedtls_ssl_write)
+ J(sent)
+plainsend:
+ L(A,client)
+#endif
  CALL(send)
+sent:
  BAD(done)
  L(B,cursor)
  ADD(B,R)
@@ -366,6 +413,13 @@ writebuf:
  Z(readbuf)
  J(writebuf)
 done:
+#ifdef WITH_TLS
+ L(R,tlson)
+ Z(finished)
+ P(A,tlssession)
+ CALL(mbedtls_ssl_close_notify)
+finished:
+#endif
  L(A,fileptr)
 #if defined(__x86_64__) || defined(_M_X64)
  mov R,A

@@ -30,15 +30,24 @@ jobs:
           persist-credentials: false
       - if: matrix.packages
         run: sudo apt-get update && sudo apt-get install -y ${{ matrix.packages }}
+      - uses: actions/cache@v6.1.0
+        with:
+          path: |
+            dist/mbedtls-3.6.8.tar.bz2
+            dist/tls-*
+          key: tls-${{ matrix.target }}-${{ hashFiles('tools/build.py') }}
       - if: runner.os == 'Linux'
         run: |
-          ${{ matrix.cc }} -pthread -static src/server.S -o sws-${{ matrix.target }}
+          CC=${{ matrix.cc }} python3 tools/build.py sws-${{ matrix.target }}
           python3 tests/http_check.py ${{ matrix.emulator }} sws-${{ matrix.target }}
+          python3 tests/tls_check.py ${{ matrix.emulator }} sws-${{ matrix.target }}
       - if: runner.os == 'Windows'
         run: |
-          clang src/server.S -o sws-${{ matrix.target }} -lws2_32 -llegacy_stdio_definitions
+          python tools/build.py sws-${{ matrix.target }}
           if ($LASTEXITCODE) { exit 1 }
           python tests/http_check.py sws-${{ matrix.target }}
+          if ($LASTEXITCODE) { exit 1 }
+          python tests/tls_check.py sws-${{ matrix.target }}
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: sws-${{ matrix.target }}
@@ -57,6 +66,9 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v8.0.2
         with:
           merge-multiple: true
@@ -69,5 +81,6 @@ jobs:
           set -eu
           [[ "$VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           test "$(ls sws-* | wc -l)" = 5
-          sha256sum sws-* > SHA256SUMS
-          gh release create "$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes sws-* SHA256SUMS
+          cp ../MBEDTLS-LICENSE.txt .
+          sha256sum sws-* MBEDTLS-LICENSE.txt > SHA256SUMS
+          gh release create "$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes sws-* SHA256SUMS MBEDTLS-LICENSE.txt

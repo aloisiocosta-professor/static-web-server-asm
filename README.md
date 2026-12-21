@@ -4,9 +4,9 @@ Port experimental independente em Assembly com macros do pré-processador, libc 
 
 ## Execução local
 
-Compile no Linux com `gcc -pthread -static src/server.S -o sws` ou no Windows com LLVM e MSVC usando `clang src/server.S -o sws.exe -lws2_32 -llegacy_stdio_definitions`. Entre em public e execute `../sws` ou `..\sws.exe`. Para binários Linux baixados, conceda permissão de execução com chmod +x. Acesse http://127.0.0.1:18089/.
+Para uma compilação HTTP sem TLS, compile no Linux com `gcc -pthread -static src/server.S -o sws` ou no Windows com LLVM e MSVC usando `clang src/server.S -o sws.exe -lws2_32 -llegacy_stdio_definitions`. Entre em public e execute `../sws` ou `..\sws.exe`. Para binários Linux baixados, conceda permissão de execução com chmod +x. Acesse http://127.0.0.1:18089/.
 
-Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privados ou dispositivos. Experimento local sem TLS, isolamento ou validação HTTP completa. Quatro threads compartilham o socket de escuta e usam buffers independentes. Cada operação de envio ou recebimento tem limite de espera de dez segundos. GET e HEAD aceitam subdiretórios e nomes ASCII simples, sem segmentos iniciados por ponto. O servidor recusa links identificados durante a verificação de cada componente. Use apenas árvores confiáveis e estáveis. A rota / usa index.html. O servidor informa Content-Length e seleciona o tipo MIME de HTML, CSS, JS, JSON, TXT, SVG, PNG, JPEG, WebP, ICO, WASM e PDF. Outras extensões usam application/octet-stream.
+Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privados ou dispositivos. Experimento local sem isolamento ou validação HTTP completa. No modo HTTP, quatro threads compartilham o socket de escuta e usam buffers independentes. Cada operação de envio ou recebimento tem limite de espera de dez segundos. GET e HEAD aceitam subdiretórios e nomes ASCII simples, sem segmentos iniciados por ponto. O servidor recusa links identificados durante a verificação de cada componente. Use apenas árvores confiáveis e estáveis. A rota / usa index.html. O servidor informa Content-Length e seleciona o tipo MIME de HTML, CSS, JS, JSON, TXT, SVG, PNG, JPEG, WebP, ICO, WASM e PDF. Outras extensões usam application/octet-stream.
 
 ## Desenvolvimento
 
@@ -72,3 +72,9 @@ kind = 308
 source = "/inicio"
 destination = "/index.html"
 ~~~
+
+### HTTPS experimental
+
+Use `python tools/build.py sws` (Windows, `python tools/build.py sws.exe`) com CMake, curl, tar e o compilador da plataforma no PATH. O script confere o SHA-256 da distribuição Mbed TLS 3.6.8 e vincula as bibliotecas estáticas. Consulte MBEDTLS-LICENSE.txt. O código do servidor continua em Assembly.
+
+Execute `sws --root public --tls --tls-cert /caminho/cert.pem --tls-key /caminho/key.pem` com caminhos absolutos para arquivos PEM fora da pasta pública. Use uma chave sem senha para este teste. O modo TLS usa uma thread e HTTP/1.1. O teste `python tests/tls_check.py ./sws` requer OpenSSL na linha de comando, usa a porta 18334 e verifica duas conexões com certificado temporário.
