@@ -78,3 +78,7 @@ destination = "/index.html"
 Use `python tools/build.py sws` (Windows, `python tools/build.py sws.exe`) com CMake, curl, tar e o compilador da plataforma no PATH. O script confere o SHA-256 da distribuição Mbed TLS 3.6.8 e vincula as bibliotecas estáticas. Consulte MBEDTLS-LICENSE.txt. O código do servidor continua em Assembly.
 
 Execute `sws --root public --tls --tls-cert /caminho/cert.pem --tls-key /caminho/key.pem` com caminhos absolutos para arquivos PEM fora da pasta pública. Use uma chave sem senha para este teste. O modo TLS usa uma thread e HTTP/1.1. O teste `python tests/tls_check.py ./sws` requer OpenSSL na linha de comando, usa a porta 18334 e verifica duas conexões com certificado temporário.
+
+### Testes diferenciais
+
+`python tests/differential.py ./sws` compara 24 casos com a distribuição oficial v3.0.0-beta.6, conferida por SHA-256. Compara status, tamanho declarado, intervalo, codificação e corpo. Inclui sondas, diretórios, cache, arquivo gzip e intervalos malformados ou que cobrem todo o conteúdo. No Linux a referência é o executável x86-64 do hospedeiro. Os testes usam as portas 18445 e 18446. São verificações de compatibilidade parcial.
