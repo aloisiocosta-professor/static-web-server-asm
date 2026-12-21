@@ -1,0 +1,47 @@
+name: Parity
+on:
+  schedule:
+    - cron: '17 12 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Inventory
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q gitingest==0.3.1
+          "$RUNNER_TEMP/venv/bin/gitingest" . -o "$RUNNER_TEMP/assembly.txt"
+      - name: Compare releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          upstream=static-web-server/static-web-server
+          stable=$(gh api repos/$upstream/releases/latest --jq .tag_name)
+          preview=$(gh api repos/$upstream/releases --jq '[.[] | select(.prerelease)][0].tag_name')
+          local=$(gh api repos/$GITHUB_REPOSITORY/releases/latest --jq .tag_name)
+          {
+            echo "## Assembly $local · upstream $stable · preview $preview"
+            echo "[Project](https://github.com/users/aloisiocosta-professor/projects/7) · [Parity](https://github.com/$GITHUB_REPOSITORY/issues/8)"
+            for repo in "$upstream" "$GITHUB_REPOSITORY"; do
+              echo "- $repo · [GitIngest](https://gitingest.com/$repo) · [GitReverse](https://www.gitreverse.com/$repo) · [GitDiagram](https://gitdiagram.com/$repo)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$stable" != v2.44.4 || "$preview" != v3.0.0-beta.6 ]]; then
+            echo "::warning::Upstream changed. Review parity issue 8."
+          fi
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: assembly-inventory
+          path: ${{ runner.temp }}/assembly.txt
+          retention-days: 14
+          if-no-files-found: error
