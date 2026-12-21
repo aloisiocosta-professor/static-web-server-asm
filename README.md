@@ -10,7 +10,7 @@ Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privad
 
 ## Desenvolvimento
 
-O arquivo src/abi.h adapta registradores e chamadas. src/server.S implementa o ciclo de conexão, leitura, seleção do arquivo e envio em blocos de 16 KiB. Execute python tests/http_check.py ./sws com as portas 18329 a 18331 livres. A CI usa Windows x64 e ARM64, Linux x64 e QEMU para Linux ARM64 e RISC-V 64. Windows RISC-V aguarda plataforma e ferramentas compatíveis.
+O arquivo src/abi.h adapta registradores e chamadas. src/server.S implementa o ciclo de conexão, leitura, seleção do arquivo e envio em blocos de 16 KiB. Execute python tests/http_check.py ./sws com as portas 18329 a 18333 livres. A CI usa Windows x64 e ARM64, Linux x64 e QEMU para Linux ARM64 e RISC-V 64. Windows RISC-V aguarda plataforma e ferramentas compatíveis.
 
 Abra PR para main. Em Actions → Native → Run workflow, selecione main e informe uma tag inédita como v0.1.0. Após os testes, o workflow publica os cinco binários e SHA256SUMS. Mudanças incompatíveis, recursos e correções seguem SemVer. Acompanhe as lacunas nas [issues](https://github.com/aloisiocosta-professor/static-web-server-asm/issues).
 
@@ -52,3 +52,23 @@ Para app.css, mantenha o original e, opcionalmente, app.css.gz, app.css.br ou ap
 - --maintenance-mode ou SERVER_MAINTENANCE_MODE=true responde com 503 para conteúdo sem interromper sondas e métricas habilitadas.
 - --security-headers ou SERVER_SECURITY_HEADERS=true adiciona X-Frame-Options, X-Content-Type-Options, Content-Security-Policy e Referrer-Policy.
 - --cors-allow-origins ou SERVER_CORS_ALLOW_ORIGINS aceita apenas o valor * nesta versão. Essa opção permite todas as origens. Use apenas com conteúdo público.
+
+### Configuração em arquivo
+
+Use `sws -w server.toml`, `--config-file` ou SERVER_CONFIG_FILE. Mantenha o arquivo fora da pasta pública. A precedência é arquivo, linha de comando e ambiente. O leitor aceita um subconjunto de TOML com escalares simples em [general] e até 32 regras de caminho exato. Não expande padrões, escapes ou capturas. Usa primeiro redirecionamentos e depois uma reescrita interna. Os destinos devem começar com barra.
+
+~~~toml
+[general]
+root = "public"
+port = 18089
+health = true
+
+[[advanced.redirects]]
+source = "/antigo"
+destination = "/"
+kind = 308
+
+[[advanced.rewrites]]
+source = "/inicio"
+destination = "/index.html"
+~~~

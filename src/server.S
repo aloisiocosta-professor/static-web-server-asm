@@ -174,6 +174,7 @@ parse:
  ZERO(R)
 checkname:
 #include "health.inc"
+#include "routes.inc"
 #include "paths.inc"
 openfile:
  L(A,cursor)

@@ -155,3 +155,38 @@ with tempfile.TemporaryDirectory() as root:
     finally:
         p.terminate()
         p.wait(timeout=5)
+    conf=Path(root,"settings.toml")
+    conf.write_text("""[general]
+port = 18332 # override CLI
+health = true
+root = "."
+[advanced]
+[[advanced.rewrites]]
+source = "/app"
+destination = "/docs/site.css"
+[[advanced.redirects]]
+source = "/old"
+destination = "/docs/"
+kind = 308
+""",encoding="ascii")
+    p=subprocess.Popen([*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve()),
+                        "-w",str(conf),"--port","18333"],cwd=root)
+    try:
+        for _ in range(100):
+            assert p.poll() is None
+            try:
+                h,b=exchange([b"GET /livez HTTP/1.1\r\nHost: localhost\r\n\r\n"],18332)
+                break
+            except ConnectionRefusedError:
+                time.sleep(.05)
+        else:
+            raise RuntimeError("config startup timeout")
+        assert b == b"OK"
+        for _ in range(8):
+            h,b=exchange([b"GET /app HTTP/1.1\r\nHost: localhost\r\n\r\n"],18332)
+            assert b == b"css" and b"text/css" in h,(h,b)
+            h,b=exchange([b"GET /old HTTP/1.1\r\nHost: localhost\r\n\r\n"],18332)
+            assert b"308 " in h and b"Location: /docs/" in h,(h,b)
+    finally:
+        p.terminate()
+        p.wait(timeout=5)
