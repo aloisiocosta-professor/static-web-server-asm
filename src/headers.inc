@@ -1,8 +1,11 @@
-/* Only inspect complete header lines. An If-Range condition without a
-   matching validator requires the full representation. */
+/* Collect conditional headers before modifying the request target. */
  S(headerend)
  I(R,0)
  S(rangeval)
+ S(ifrangeptr)
+ S(ifnone)
+ S(ifmatch)
+ S(ifsince)
  P(R,request)
 scanline:
  S(lineptr)
@@ -17,35 +20,22 @@ another:
  I(B,2)
  ADD(R,B)
  S(lineptr)
- L(A,lineptr)
- P(B,ifrange)
- I(C,9)
- CASECMP
- EQ(0,ignore_range)
- L(A,lineptr)
- P(B,rangekey)
- I(C,6)
- CASECMP
- EQ(0,range_line)
+#define HEADER(key,len,label) L(A,lineptr) ; P(B,key) ; I(C,len) ; CASECMP ; EQ(0,label)
+ HEADER(ifrange,9,saveifrange)
+ HEADER(rangekey,6,saverange)
+ HEADER(nonename,14,savenone)
+ HEADER(matchname,9,savematch)
+ HEADER(sincename,18,savesince)
  L(R,lineptr)
  J(scanline)
-range_line:
- L(R,rangeval)
- Z(first_range)
-ignore_range:
- I(R,0)
- S(rangeval)
- J(method)
-first_range:
- L(R,lineptr)
- I(B,6)
- ADD(R,B)
- S(rangeval)
- L(A,rangeval)
- P(B,spaces)
- CALL(strspn)
- L(B,rangeval)
- ADD(R,B)
- S(rangeval)
- L(R,lineptr)
- J(scanline)
+#define VALUE(len,slot) L(R,lineptr) ; I(B,len) ; ADD(R,B) ; S(slot) ; L(A,slot) ; P(B,spaces) ; CALL(strspn) ; L(B,slot) ; ADD(R,B) ; S(slot) ; L(R,lineptr) ; J(scanline)
+saveifrange:
+ VALUE(9,ifrangeptr)
+saverange:
+ VALUE(6,rangeval)
+savenone:
+ VALUE(14,ifnone)
+savematch:
+ VALUE(9,ifmatch)
+savesince:
+ VALUE(18,ifsince)

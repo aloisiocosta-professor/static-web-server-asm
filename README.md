@@ -33,3 +33,7 @@ Aceita um intervalo em bytes por requisição, incluindo início aberto ou sufix
 Execute `sws --root public --port 8081 --health` e consulte http://127.0.0.1:8081/livez ou /readyz. As opções -d e -p abreviam --root e --port. A linha de comando tem precedência sobre SERVER_ROOT, SERVER_PORT e SERVER_HEALTH (true ou false). Use --help para consultar os padrões. A prontidão verifica o diretório de trabalho e ainda não acompanha desligamento gracioso.
 
 No Windows, para comparar respostas, extraia os executáveis oficiais em dist/v2.44.4 e dist/v3.0.0-beta.6, compile sws.exe e execute `python tests/compare.py`. O script exibe status, intervalos, comprimentos e corpos de exemplo.
+
+### Validação de cache
+
+ETag fraco com tempo de modificação em nanossegundos e tamanho em hexadecimal, Last-Modified em GMT e respostas 304 e 412. If-Modified-Since e If-Range reconhecem a data emitida pelo servidor. A comparação de outras datas ainda é parcial.
