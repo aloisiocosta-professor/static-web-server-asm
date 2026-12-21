@@ -1,4 +1,4 @@
-/* Calling convention adapters. All persistent state lives in .data.
+/* Calling convention adapters. Per-worker state lives in a private data image.
    main exits through exit(), so the link register need not be restored. */
 #if defined(__x86_64__) || defined(_M_X64)
 .intel_syntax noprefix
@@ -15,10 +15,11 @@
 #define D rcx
 #define ENTER sub rsp,8
 #endif
-#define P(r,x) lea r,[rip+x]
+#define DELTA r12
+#define P(r,x) lea r,[rip+x] ; add r,r12
 #define I(r,x) mov r,x
-#define L(r,x) mov r,qword ptr [rip+x]
-#define S(x) mov qword ptr [rip+x],rax
+#define L(r,x) P(r10,x) ; mov r,qword ptr [r10]
+#define S(x) P(r10,x) ; mov qword ptr [r10],rax
 #define CALL(x) call x
 #define Z(x) test rax,rax ; je x
 #define EQ(n,x) cmp eax,n ; je x
@@ -35,7 +36,8 @@
 #define D x3
 #define R x0
 #define ENTER nop
-#define P(r,x) adrp r,x ; add r,r,:lo12:x
+#define DELTA x19
+#define P(r,x) adrp r,x ; add r,r,:lo12:x ; add r,r,x19
 #define I(r,x) mov r,x
 #define L(r,x) P(x9,x) ; ldr r,[x9]
 #define S(x) P(x9,x) ; str x0,[x9]
@@ -54,10 +56,11 @@
 #define D a3
 #define R a0
 #define ENTER nop
-#define P(r,x) lla r,x
+#define DELTA s1
+#define P(r,x) lla r,x ; add r,r,s1
 #define I(r,x) li r,x
-#define L(r,x) lla t0,x ; ld r,0(t0)
-#define S(x) lla t0,x ; sd a0,0(t0)
+#define L(r,x) P(t0,x) ; ld r,0(t0)
+#define S(x) P(t0,x) ; sd a0,0(t0)
 #define CALL(x) call x
 #define Z(x) beqz a0,x
 #define EQ(n,x) li t0,n ; beq a0,t0,x

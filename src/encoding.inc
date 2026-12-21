@@ -116,7 +116,8 @@ tryside:
  J(nextencoding)
 sideattr:
 #if defined(__x86_64__)
- mov eax,dword ptr [rip+statbuf+24]
+ P(B,statbuf)
+ mov eax,dword ptr [B+24]
  shr eax,12
  and eax,15
 #elif defined(__aarch64__)
