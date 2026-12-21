@@ -25,7 +25,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - if: matrix.packages
@@ -39,7 +39,7 @@ jobs:
           clang src/server.S -o sws-${{ matrix.target }} -lws2_32 -llegacy_stdio_definitions
           if ($LASTEXITCODE) { exit 1 }
           python tests/http_check.py sws-${{ matrix.target }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: sws-${{ matrix.target }}
           path: sws-${{ matrix.target }}
@@ -57,7 +57,7 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8.0.2
         with:
           merge-multiple: true
           path: dist
