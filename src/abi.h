@@ -109,3 +109,16 @@
 #define SEEK CALL(fseek)
 #define CASECMP CALL(strncasecmp)
 #endif
+#if defined(__x86_64__) || defined(_M_X64)
+#define LOADPTR mov rax,[rax]
+#define STOREPTR(r) mov [r],rax
+#define PORTSTORE mov word ptr [rip+addr4+2],ax
+#elif defined(__aarch64__) || defined(_M_ARM64)
+#define LOADPTR ldr x0,[x0]
+#define STOREPTR(r) str x0,[r]
+#define PORTSTORE P(x9,addr4) ; strh w0,[x9,2]
+#else
+#define LOADPTR ld a0,0(a0)
+#define STOREPTR(r) sd a0,0(r)
+#define PORTSTORE P(t0,addr4) ; sh a0,2(t0)
+#endif

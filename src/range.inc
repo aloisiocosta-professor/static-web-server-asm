@@ -4,6 +4,11 @@
  S(budget)
  L(A,fileptr)
  CALL(rewind)
+ L(R,headonly)
+ Z(allowrange)
+ I(R,0)
+ S(rangeval)
+allowrange:
  I(R,0)
  S(prefixlen)
  L(R,rangeval)
@@ -42,6 +47,7 @@ parse_first:
  ADD(R,B)
  S(rangeval)
  BYTEAT(R)
+ EQ(44,open_range)
  EQ(13,open_range)
  I(R,0)
  S(issuffix)
@@ -61,6 +67,7 @@ parse_last:
  L(B,rangeval)
  ADD(R,B)
  BYTEAT(R)
+ EQ(44,number_ok)
  EQ(13,number_ok)
  J(full_response)
 number_ok:

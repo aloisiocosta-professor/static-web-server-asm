@@ -1,0 +1,32 @@
+ L(R,healthon)
+ Z(regularfile)
+ L(A,cursor)
+ P(B,livepath)
+ CALL(strcmp)
+ EQ(0,probe)
+ L(A,cursor)
+ P(B,readypath)
+ CALL(strcmp)
+ EQ(0,readiness)
+ J(regularfile)
+readiness:
+ P(A,chunk)
+ I(B,16384)
+#ifdef _WIN32
+ CALL(_getcwd)
+#else
+ CALL(getcwd)
+#endif
+ Z(notready)
+probe:
+ L(R,headonly)
+ Z(probebody)
+ P(R,probehead)
+ J(header)
+probebody:
+ P(R,probeget)
+ J(header)
+notready:
+ P(R,unavailable)
+ J(header)
+regularfile:
