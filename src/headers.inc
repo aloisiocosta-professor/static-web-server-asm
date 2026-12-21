@@ -1,0 +1,51 @@
+/* Only inspect complete header lines. An If-Range condition without a
+   matching validator requires the full representation. */
+ S(headerend)
+ I(R,0)
+ S(rangeval)
+ P(R,request)
+scanline:
+ S(lineptr)
+ L(A,lineptr)
+ P(B,crlf)
+ CALL(strstr)
+ Z(badrequest)
+ L(B,headerend)
+ LT(R,B,another)
+ J(method)
+another:
+ I(B,2)
+ ADD(R,B)
+ S(lineptr)
+ L(A,lineptr)
+ P(B,ifrange)
+ I(C,9)
+ CASECMP
+ EQ(0,ignore_range)
+ L(A,lineptr)
+ P(B,rangekey)
+ I(C,6)
+ CASECMP
+ EQ(0,range_line)
+ L(R,lineptr)
+ J(scanline)
+range_line:
+ L(R,rangeval)
+ Z(first_range)
+ignore_range:
+ I(R,0)
+ S(rangeval)
+ J(method)
+first_range:
+ L(R,lineptr)
+ I(B,6)
+ ADD(R,B)
+ S(rangeval)
+ L(A,rangeval)
+ P(B,spaces)
+ CALL(strspn)
+ L(B,rangeval)
+ ADD(R,B)
+ S(rangeval)
+ L(R,lineptr)
+ J(scanline)
