@@ -32,7 +32,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ${{ matrix.packages }}
       - if: runner.os == 'Linux'
         run: |
-          ${{ matrix.cc }} -static src/server.S -o sws-${{ matrix.target }}
+          ${{ matrix.cc }} -pthread -static src/server.S -o sws-${{ matrix.target }}
           python3 tests/http_check.py ${{ matrix.emulator }} sws-${{ matrix.target }}
       - if: runner.os == 'Windows'
         run: |
