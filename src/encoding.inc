@@ -2,6 +2,11 @@
    tokens are eligible. Keep the MIME type of the original file. */
 .data
 .balign 8
+dynamicenc: .quad 0
+encoded: .quad 0
+defname: .asciz "deflate"
+deffield: .asciz "Vary: Accept-Encoding\r\nContent-Encoding: deflate\r\n"
+.balign 8
 acceptenc: .quad 0
 encptr: .quad 0
 encend: .quad 0
@@ -22,6 +27,9 @@ gzfield: .asciz "Vary: Accept-Encoding\r\nContent-Encoding: gzip\r\n"
 brfield: .asciz "Vary: Accept-Encoding\r\nContent-Encoding: br\r\n"
 zstfield: .asciz "Vary: Accept-Encoding\r\nContent-Encoding: zstd\r\n"
 .text
+ I(R,0)
+ S(dynamicenc)
+ S(encoded)
  P(R,plainfield)
  S(encfield)
  L(R,retrykind)
@@ -54,8 +62,24 @@ encitem:
  J(nextencoding)
 tokenok:
  L(R,encsize)
+ EQ(7,testdeflate)
  EQ(2,testbr)
  EQ(4,testfour)
+ J(nextencoding)
+testdeflate:
+ L(A,encptr)
+ P(B,defname)
+ I(C,7)
+ CASECMP
+ EQ(0,usedeflate)
+ J(nextencoding)
+usedeflate:
+ L(R,dynamicenc)
+ Z(wantdeflate)
+ J(nextencoding)
+wantdeflate:
+ I(R,2)
+ S(dynamicenc)
  J(nextencoding)
 testbr:
  L(A,encptr)
@@ -77,6 +101,13 @@ testfour:
  EQ(0,usezst)
  J(nextencoding)
 usegz:
+ L(R,dynamicenc)
+ Z(wantgzip)
+ J(gzipfile)
+wantgzip:
+ I(R,1)
+ S(dynamicenc)
+gzipfile:
  P(R,gzfield)
  S(candidate)
  P(R,gzext)

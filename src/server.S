@@ -362,6 +362,17 @@ readbuf:
  Z(readmore)
  J(done)
 readmore:
+#ifdef WITH_COMPRESSION
+ L(R,encoded)
+ Z(streamfile)
+ I(R,1)
+ S(headonly)
+ L(R,outputbuf)
+ S(cursor)
+ L(R,budget)
+ J(writebuf)
+streamfile:
+#endif
  L(R,budget)
  Z(done)
  I(B,16384)
