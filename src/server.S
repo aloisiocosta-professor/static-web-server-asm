@@ -26,34 +26,36 @@ allowed: .asciz "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_
 indexname: .asciz "index.html"
 mode: .asciz "rb"
 headerbuf: .zero 512
+#include "range_data.inc"
+.balign 8
 extptr: .quad 0
 html: .asciz ".html"
-okhtml: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %lld\r\n\r\n"
-ok: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/octet-stream\r\nContent-Length: %lld\r\n\r\n"
+okhtml: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %lld\r\n\r\n"
+ok: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/octet-stream\r\nContent-Length: %lld\r\n\r\n"
 ext_css: .asciz ".css"
-fmt_css: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/css\r\nContent-Length: %lld\r\n\r\n"
+fmt_css: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/css\r\nContent-Length: %lld\r\n\r\n"
 ext_js: .asciz ".js"
-fmt_js: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/javascript\r\nContent-Length: %lld\r\n\r\n"
+fmt_js: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/javascript\r\nContent-Length: %lld\r\n\r\n"
 ext_json: .asciz ".json"
-fmt_json: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: %lld\r\n\r\n"
+fmt_json: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: %lld\r\n\r\n"
 ext_txt: .asciz ".txt"
-fmt_txt: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain\r\nContent-Length: %lld\r\n\r\n"
+fmt_txt: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/plain\r\nContent-Length: %lld\r\n\r\n"
 ext_svg: .asciz ".svg"
-fmt_svg: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/svg+xml\r\nContent-Length: %lld\r\n\r\n"
+fmt_svg: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/svg+xml\r\nContent-Length: %lld\r\n\r\n"
 ext_png: .asciz ".png"
-fmt_png: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/png\r\nContent-Length: %lld\r\n\r\n"
+fmt_png: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/png\r\nContent-Length: %lld\r\n\r\n"
 ext_jpg: .asciz ".jpg"
-fmt_jpg: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/jpeg\r\nContent-Length: %lld\r\n\r\n"
+fmt_jpg: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/jpeg\r\nContent-Length: %lld\r\n\r\n"
 ext_jpeg: .asciz ".jpeg"
-fmt_jpeg: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/jpeg\r\nContent-Length: %lld\r\n\r\n"
+fmt_jpeg: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/jpeg\r\nContent-Length: %lld\r\n\r\n"
 ext_webp: .asciz ".webp"
-fmt_webp: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/webp\r\nContent-Length: %lld\r\n\r\n"
+fmt_webp: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/webp\r\nContent-Length: %lld\r\n\r\n"
 ext_ico: .asciz ".ico"
-fmt_ico: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/x-icon\r\nContent-Length: %lld\r\n\r\n"
+fmt_ico: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/x-icon\r\nContent-Length: %lld\r\n\r\n"
 ext_wasm: .asciz ".wasm"
-fmt_wasm: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/wasm\r\nContent-Length: %lld\r\n\r\n"
+fmt_wasm: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/wasm\r\nContent-Length: %lld\r\n\r\n"
 ext_pdf: .asciz ".pdf"
-fmt_pdf: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/pdf\r\nContent-Length: %lld\r\n\r\n"
+fmt_pdf: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/pdf\r\nContent-Length: %lld\r\n\r\n"
 missing: .asciz "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 invalid: .asciz "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 .text
@@ -116,6 +118,8 @@ receive:
  P(B,endheaders)
  CALL(strstr)
  Z(incomplete)
+#include "headers.inc"
+method:
  P(A,request)
  P(B,get)
  I(C,5)
@@ -290,24 +294,7 @@ measure:
 #else
  CALL(ftell)
 #endif
- S(cursor)
- L(A,fileptr)
- CALL(rewind)
- P(A,headerbuf)
- I(B,512)
- L(C,remaining)
- L(D,cursor)
-#if defined(__x86_64__) && !defined(_WIN32)
- xor eax,eax
-#endif
-#ifdef _WIN32
- CALL(_snprintf)
-#else
- CALL(snprintf)
-#endif
- BAD(done)
- P(R,headerbuf)
- J(header)
+#include "range.inc"
 notfound:
  I(R,1)
  S(headonly)
@@ -327,13 +314,24 @@ readbuf:
  Z(readmore)
  J(done)
 readmore:
+ L(R,budget)
+ Z(done)
+ I(B,16384)
+ LT(R,B,smallread)
+ MOVE(R,B)
+smallread:
+ MOVE(C,R)
  P(A,chunk)
  I(B,1)
- I(C,16384)
+
  L(D,fileptr)
  CALL(fread)
  Z(done)
  S(remaining)
+ L(B,budget)
+ SUB(B,R)
+ MOVE(R,B)
+ S(budget)
  P(R,chunk)
  S(cursor)
  L(R,remaining)

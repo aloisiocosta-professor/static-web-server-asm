@@ -69,3 +69,43 @@
 #else
 #error Unsupported architecture
 #endif
+
+/* Scalar helpers and the fifth/sixth integer arguments of snprintf. */
+#if defined(__x86_64__) || defined(_M_X64)
+#define BYTEAT(r) movzx eax,byte ptr [r]
+#define LT(r,t,x) cmp r,t ; jb x
+#define NEG(x) test rax,rax ; js x
+#define MOVE(r,t) mov r,t
+#ifdef _WIN32
+#undef ENTER
+#define ENTER sub rsp,56
+#define EXTRAS(e,f) L(rax,e) ; mov [rsp+32],rax ; L(rax,f) ; mov [rsp+40],rax
+#else
+#define EXTRAS(e,f) L(r8,e) ; L(r9,f)
+#endif
+#elif defined(__aarch64__) || defined(_M_ARM64)
+#define BYTEAT(r) ldrb w0,[r]
+#define LT(r,t,x) cmp r,t ; b.lo x
+#define NEG(x) tbnz x0,63,x
+#define MOVE(r,t) mov r,t
+#define EXTRAS(e,f) L(x4,e) ; L(x5,f)
+#else
+#define BYTEAT(r) lbu a0,0(r)
+#define LT(r,t,x) bltu r,t,x
+#define NEG(x) bltz a0,x
+#define MOVE(r,t) mv r,t
+#define EXTRAS(e,f) L(a4,e) ; L(a5,f)
+#endif
+#ifdef _WIN32
+#define FORMAT CALL(_snprintf)
+#define SEEK CALL(_fseeki64)
+#define CASECMP CALL(_strnicmp)
+#else
+#if defined(__x86_64__)
+#define FORMAT xor eax,eax ; CALL(snprintf)
+#else
+#define FORMAT CALL(snprintf)
+#endif
+#define SEEK CALL(fseek)
+#define CASECMP CALL(strncasecmp)
+#endif

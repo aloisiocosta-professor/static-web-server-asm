@@ -23,3 +23,7 @@ Abra PR para main. Em Actions → Native → Run workflow, selecione main e info
 A cada versão, confira a [issue de auditoria](https://github.com/aloisiocosta-professor/static-web-server-asm/issues/8). Compare a árvore extraída com GitIngest, os requisitos reconstruídos pelo GitReverse e os componentes do GitDiagram com o código e os testes. O mapa inicial do GitDiagram descreve cinco componentes e seis conexões com base na documentação. Ele não verifica as instruções Assembly.
 
 O workflow [Parity](https://github.com/aloisiocosta-professor/static-web-server-asm/actions/workflows/parity.yml) compara as versões toda segunda-feira às 12h17 UTC e em cada push na main. O resumo inclui os links para revisar GitReverse e GitDiagram manualmente e o inventário GitIngest fica disponível por 14 dias.
+
+### Downloads parciais
+
+Aceita um intervalo em bytes por requisição, incluindo início aberto ou sufixo. Retorna 206 com Content-Range ou 416 para posições fora do arquivo. Requisições com múltiplos intervalos ou If-Range recebem a representação inteira.

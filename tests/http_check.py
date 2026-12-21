@@ -38,6 +38,22 @@ with tempfile.TemporaryDirectory() as root:
             if status == 200:
                 assert f"Content-Length: {len(payload)}".encode() in h
             assert int(h.split()[1]) == status and b == expected, (target,h,len(b))
+        for spec, status, expected, field in [
+            ("1-4",206,payload[1:5],"1-4/65792"),
+            ("0-20000",206,payload[:20001],"0-20000/65792"),
+            ("65790-",206,payload[-2:],"65790-65791/65792"),
+            ("-9",206,payload[-9:],"65783-65791/65792"),
+            ("65790-99999",206,payload[-2:],"65790-65791/65792"),
+            ("65792-",416,b"","*/65792"),
+            ("-0",416,b"","*/65792"),
+            ("7-2",416,b"","*/65792"),
+            ("0-2,4-5",200,payload,None)]:
+            h,b=exchange([f"GET /data.bin HTTP/1.1\r\nHost: localhost\r\nrAnGe: bytes={spec}\r\n\r\n".encode()])
+            assert int(h.split()[1]) == status and b == expected, (spec,h,len(b))
+            if field:
+                assert f"Content-Range: bytes {field}".encode() in h
+        h,b=exchange([b"GET /data.bin HTTP/1.1\r\nRange: bytes=1-2\r\nIf-Range: old\r\n\r\n"])
+        assert b == payload
         print("HTTP smoke tests passed")
     finally:
         p.terminate()
