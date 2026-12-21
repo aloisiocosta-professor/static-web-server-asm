@@ -41,6 +41,7 @@ jobs:
           CC=${{ matrix.cc }} python3 tools/build.py sws-${{ matrix.target }}
           python3 tests/http_check.py ${{ matrix.emulator }} sws-${{ matrix.target }}
           python3 tests/tls_check.py ${{ matrix.emulator }} sws-${{ matrix.target }}
+          python3 tests/differential.py ${{ matrix.emulator }} sws-${{ matrix.target }}
       - if: runner.os == 'Windows'
         run: |
           python tools/build.py sws-${{ matrix.target }}
@@ -48,6 +49,8 @@ jobs:
           python tests/http_check.py sws-${{ matrix.target }}
           if ($LASTEXITCODE) { exit 1 }
           python tests/tls_check.py sws-${{ matrix.target }}
+          if ($LASTEXITCODE) { exit 1 }
+          python tests/differential.py sws-${{ matrix.target }}
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: sws-${{ matrix.target }}
