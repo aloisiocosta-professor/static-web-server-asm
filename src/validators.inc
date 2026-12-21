@@ -20,7 +20,7 @@ validatorbuf: .zero 192
 tagfmt: .asciz "W/\"%llx-%llx\""
 datefmt: .asciz "%a, %d %b %Y %H:%M:%S GMT"
 valfmt: .asciz "ETag: %s\r\nLast-Modified: %s\r\n"
-unchanged: .asciz "HTTP/1.1 304 Not Modified\r\nConnection: close\r\n%s\r\n"
+unchanged: .asciz "HTTP/1.1 304 Not Modified\r\nVary: Accept-Encoding\r\nConnection: close\r\n%s\r\n"
 precondition: .asciz "HTTP/1.1 412 Precondition Failed\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 nonename: .asciz "If-None-Match:"
 matchname: .asciz "If-Match:"

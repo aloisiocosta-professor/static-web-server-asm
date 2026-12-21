@@ -15,6 +15,9 @@ with tempfile.TemporaryDirectory() as root:
     Path(root,"index.html").write_bytes(b"home")
     Path(root,"data.bin").write_bytes(payload)
     Path(root,"app.css").write_bytes(b"body{}")
+    import gzip
+    compressed = gzip.compress(b"body{}")
+    Path(root,"app.css.gz").write_bytes(compressed)
     Path(root,"docs").mkdir()
     Path(root,"docs/index.html").write_bytes(b"docs")
     Path(root,"docs/site.css").write_bytes(b"css")
@@ -50,6 +53,11 @@ with tempfile.TemporaryDirectory() as root:
         assert b"Content-Length: 4" in h
         h,b = exchange([b"GET /app.css HTTP/1.1\r\nHost: localhost\r\n\r\n"])
         assert b"text/css" in h and b == b"body{}"
+        assert b"Cache-Control: max-age=31536000" in h
+        for enc,data in [("br, gzip",compressed),("gzip;q=0",b"body{}"),("zstd",b"body{}")]:
+            h,b=exchange([f"GET /app.css HTTP/1.1\r\nAccept-Encoding: {enc}\r\n\r\n".encode()])
+            assert b == data and b"Vary: Accept-Encoding" in h and b"text/css" in h
+            assert (b"Content-Encoding: gzip" in h) == (data==compressed)
         for target,status,expected in [(b"GET /data.bin?v=1",200,payload),
                                        (b"HEAD /data.bin",200,b""),
                                        (b"GET /absent",404,b"lost"),
