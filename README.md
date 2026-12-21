@@ -6,7 +6,7 @@ Port experimental independente em Assembly com macros do pré-processador, libc 
 
 Compile no Linux com `gcc -static src/server.S -o sws` ou no Windows com LLVM e MSVC usando `clang src/server.S -o sws.exe -lws2_32 -llegacy_stdio_definitions`. Entre em public e execute `../sws` ou `..\sws.exe`. Para binários Linux baixados, conceda permissão de execução com chmod +x. Acesse http://127.0.0.1:18089/.
 
-Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privados ou dispositivos. Experimento local sequencial, sem TLS, isolamento, timeout ou validação HTTP completa. Uma conexão lenta bloqueia as demais. GET e HEAD aceitam arquivos na raiz com nomes ASCII simples. A rota / usa index.html. O servidor informa Content-Length e seleciona o tipo MIME de HTML, CSS, JS, JSON, TXT, SVG, PNG, JPEG, WebP, ICO, WASM e PDF. Outras extensões usam application/octet-stream.
+Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privados ou dispositivos. Experimento local sequencial, sem TLS, isolamento, timeout ou validação HTTP completa. Uma conexão lenta bloqueia as demais. GET e HEAD aceitam subdiretórios e nomes ASCII simples, sem segmentos iniciados por ponto. O servidor recusa links identificados durante a verificação de cada componente. Use apenas árvores confiáveis e estáveis. A rota / usa index.html. O servidor informa Content-Length e seleciona o tipo MIME de HTML, CSS, JS, JSON, TXT, SVG, PNG, JPEG, WebP, ICO, WASM e PDF. Outras extensões usam application/octet-stream.
 
 ## Desenvolvimento
 
@@ -37,3 +37,7 @@ No Windows, para comparar respostas, extraia os executáveis oficiais em dist/v2
 ### Validação de cache
 
 ETag fraco com tempo de modificação em nanossegundos e tamanho em hexadecimal, Last-Modified em GMT e respostas 304 e 412. If-Modified-Since e If-Range reconhecem a data emitida pelo servidor. A comparação de outras datas ainda é parcial.
+
+### Diretórios e páginas HTML
+
+Uma pasta sem barra final recebe redirecionamento 308. Com barra, o arquivo é index.html. Use --page404 ou SERVER_ERROR_PAGE_404 (padrão 404.html) e --page-fallback ou SERVER_FALLBACK_PAGE para páginas relativas à raiz. O fallback para GET considera Sec-Fetch-Dest e, na ausência dele, rotas sem extensão ou com .html. A negociação por Accept ainda é parcial.
