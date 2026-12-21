@@ -36,7 +36,7 @@ jobs:
           python3 tests/http_check.py ${{ matrix.emulator }} sws-${{ matrix.target }}
       - if: runner.os == 'Windows'
         run: |
-          clang src/server.S -o sws-${{ matrix.target }} -lws2_32
+          clang src/server.S -o sws-${{ matrix.target }} -lws2_32 -llegacy_stdio_definitions
           if ($LASTEXITCODE) { exit 1 }
           python tests/http_check.py sws-${{ matrix.target }}
       - uses: actions/upload-artifact@v4
