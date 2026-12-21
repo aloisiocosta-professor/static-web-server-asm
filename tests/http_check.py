@@ -27,6 +27,20 @@ with tempfile.TemporaryDirectory() as root:
         else:
             raise RuntimeError("startup timeout")
         assert b == b"home" and b"text/html" in h
+        import re
+        tag = re.search(rb'ETag: (W/"[0-9a-f]+-4")',h)[1]
+        date = re.search(rb'Last-Modified: ([^\r]+)',h)[1]
+        for condition,code in [(b"If-None-Match: "+tag,304),
+                               (b'If-None-Match: "old", '+tag[2:],304),
+                               (b"If-None-Match: *",304),
+                               (b"If-Match: "+tag,412),
+                               (b"If-Match: *",200),
+                               (b"If-Modified-Since: "+date,304),
+                               (b'If-None-Match: "old"\r\nIf-Modified-Since: '+date,200),
+                               (b"Range: bytes=1-2\r\nIf-Range: "+date,206)]:
+            resp,body=exchange([b"GET / HTTP/1.1\r\nHost: localhost\r\n"+condition+b"\r\n\r\n"])
+            assert int(resp.split()[1]) == code,(condition,resp)
+            assert body == {200:b"home",206:b"om"}.get(code,b"")
         assert b"Content-Length: 4" in h
         h,b = exchange([b"GET /app.css HTTP/1.1\r\nHost: localhost\r\n\r\n"])
         assert b"text/css" in h and b == b"body{}"

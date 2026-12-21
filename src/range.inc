@@ -4,6 +4,7 @@
  S(budget)
  L(A,fileptr)
  CALL(rewind)
+#include "validators.inc"
  L(R,headonly)
  Z(allowrange)
  I(R,0)
@@ -142,12 +143,15 @@ full_response:
  CALL(strlen)
  S(prefixlen)
 metadata:
+ P(R,validatorbuf)
+ S(tagptr)
  P(A,headerbuf)
  L(B,prefixlen)
  ADD(A,B)
  I(B,256)
  L(C,remaining)
  L(D,budget)
+ EXTRAS(tagptr,tagptr)
  FORMAT
 ready:
  BAD(done)
