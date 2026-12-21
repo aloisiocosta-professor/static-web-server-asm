@@ -62,6 +62,7 @@ invalid: .asciz "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length
 .globl main
 main:
  ENTER
+#include "config.inc"
 #ifdef _WIN32
  I(A,514)
  P(B,wsadata)
@@ -155,6 +156,7 @@ parse:
  Z(checkname)
  ZERO(R)
 checkname:
+#include "health.inc"
  L(A,cursor)
  CALL(strlen)
  Z(home)

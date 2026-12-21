@@ -1,8 +1,8 @@
-import socket, subprocess, sys, tempfile, time
+import os, socket, subprocess, sys, tempfile, time
 from pathlib import Path
 
 def exchange(parts):
-    with socket.create_connection(("127.0.0.1",18089), timeout=4) as s:
+    with socket.create_connection(("127.0.0.1",18329), timeout=4) as s:
         for part in parts:
             s.sendall(part)
         data = bytearray()
@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as root:
     Path(root,"index.html").write_bytes(b"home")
     Path(root,"data.bin").write_bytes(payload)
     Path(root,"app.css").write_bytes(b"body{}")
-    p = subprocess.Popen([*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve())], cwd=root)
+    p = subprocess.Popen([*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve()),"--root",root,"--port","18329","--health"], env={**os.environ,"SERVER_PORT":"18090","SERVER_HEALTH":"false","SERVER_ROOT":"absent"})
     try:
         for _ in range(100):
             assert p.poll() is None, "server stopped"
@@ -47,13 +47,19 @@ with tempfile.TemporaryDirectory() as root:
             ("65792-",416,b"","*/65792"),
             ("-0",416,b"","*/65792"),
             ("7-2",416,b"","*/65792"),
-            ("0-2,4-5",200,payload,None)]:
+            ("0-2,4-5",206,payload[:3],"0-2/65792")]:
             h,b=exchange([f"GET /data.bin HTTP/1.1\r\nHost: localhost\r\nrAnGe: bytes={spec}\r\n\r\n".encode()])
             assert int(h.split()[1]) == status and b == expected, (spec,h,len(b))
             if field:
                 assert f"Content-Range: bytes {field}".encode() in h
         h,b=exchange([b"GET /data.bin HTTP/1.1\r\nRange: bytes=1-2\r\nIf-Range: old\r\n\r\n"])
         assert b == payload
+        h,b=exchange([b"HEAD /data.bin HTTP/1.1\r\nRange: bytes=1-3\r\n\r\n"])
+        assert b"200 OK" in h and not b and b"Content-Length: 65792" in h
+        for endpoint in ("livez","readyz"):
+            for method in ("GET","HEAD"):
+                h,b=exchange([f"{method} /{endpoint} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode()])
+                assert b"200 OK" in h and b == (b"OK" if method == "GET" else b"")
         print("HTTP smoke tests passed")
     finally:
         p.terminate()
