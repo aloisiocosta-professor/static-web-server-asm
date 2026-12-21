@@ -5,6 +5,7 @@ import http.client
 import os
 from pathlib import Path
 import subprocess
+import re
 import sys
 import tarfile
 import tempfile
@@ -97,7 +98,23 @@ with tempfile.TemporaryDirectory() as folder:
     (root/"data.bin").write_bytes(b"0123456789")
     (root/"app.css").write_bytes(b"body{}"*256)
     (root/"app.css.gz").write_bytes(gzip.compress((root/"app.css").read_bytes()))
-    reference = sample([str(baseline(Path(folder))),"-a","127.0.0.1"],root,18445)
+    upstream=str(baseline(Path(folder)))
+    candidate=[*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve())]
+    def options(command):
+        output=subprocess.check_output([*command,"--help"],encoding="utf-8",errors="replace")
+        pattern = r"(?m)^\s+(?:-\w, )?(--[a-z][a-z0-9-]*)" if command==[upstream] else r"--[a-z][a-z0-9-]*"
+        return set(re.findall(pattern,output))
+    names=options([upstream])
+    exposed=options(candidate)
+    absent=sorted(names-exposed)
+    report=(f"### CLI - {version}\n\n{len(names & exposed)} / {len(names)} long option names in common. "
+            "Name overlap does not establish behavioral parity.\n\nMissing options: "
+            +", ".join(absent))
+    print(report)
+    if os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as stream:
+            print(report,file=stream)
+    reference = sample([upstream,"-a","127.0.0.1"],root,18445)
     actual = sample([*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve())],root,18446)
     errors = [name for name in reference if reference[name] != actual[name]]
     for name in errors:

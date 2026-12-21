@@ -18,7 +18,7 @@ headonly: .quad 0
 addr4: .byte 2,0,70,169,127,0,0,1
 .zero 8
 wsadata: .zero 512
-request: .zero 8193
+request: .zero 65536
 chunk: .zero 16384
 get: .asciz "GET /"
 head: .asciz "HEAD /"
@@ -136,7 +136,7 @@ receive:
  P(B,request)
  L(C,remaining)
  ADD(B,C)
- I(D,8192)
+ L(D,maxheaders)
  SUB(D,C)
  I(C,0)
  ADD(C,D)
@@ -188,8 +188,10 @@ optionsreply:
  J(header)
 incomplete:
  L(R,remaining)
- EQ(8192,badrequest)
- J(receive)
+ L(B,maxheaders)
+ LT(R,B,receive)
+ P(R,toolarge)
+ J(header)
 headpath:
  I(R,1)
  S(headonly)
@@ -316,6 +318,16 @@ web:
  P(R,okhtml)
 openread:
  S(remaining)
+ L(R,cacheon)
+ Z(skipcache)
+ J(startfile)
+skipcache:
+ L(A,remaining)
+ P(B,cacheend)
+ CALL(strstr)
+ Z(done)
+ S(remaining)
+startfile:
 #include "encoding.inc"
  L(A,cursor)
  P(B,mode)

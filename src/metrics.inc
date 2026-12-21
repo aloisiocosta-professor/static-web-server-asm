@@ -13,7 +13,13 @@ metricshead: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/
 maintenancecheck:
  L(R,maintenanceon)
  Z(servecontent)
- J(notready)
+ P(A,headerbuf)
+ I(B,512)
+ P(C,maintformat)
+ L(D,maintcode)
+ FORMAT
+ P(R,headerbuf)
+ J(header)
 reportmetrics:
  L(R,headonly)
  Z(metricbody)

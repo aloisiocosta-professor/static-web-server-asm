@@ -96,7 +96,7 @@ with tempfile.TemporaryDirectory() as root:
                 h,b=exchange([f"{method} /{endpoint} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode()])
                 assert b"200 OK" in h and b == (b"OK" if method == "GET" else b"")
         for path,code,expected in [("docs/",200,b"docs"),("docs/site.css",200,b"css"),
-                                   ("docs",308,b""),("docs/../data.bin",400,b""),
+                                   ("docs",308,b""),("docs/../data.bin",404,b"lost"),
                                    ("alias/site.css",404,b"lost"),("docs//",400,b"")]:
             resp,body=exchange([f"GET /{path} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode()])
             assert int(resp.split()[1]) == code and body == expected, (path,resp,body)
@@ -156,7 +156,7 @@ with tempfile.TemporaryDirectory() as root:
                 time.sleep(.05)
         else:
             raise RuntimeError("maintenance startup timeout")
-        assert b"503 Service Unavailable" in h
+        assert b"503 Maintenance" in h
         h,b=exchange([b"GET /livez HTTP/1.1\r\nHost: localhost\r\n\r\n"],18331)
         assert b"200 OK" in h and b == b"OK"
     finally:
@@ -194,6 +194,32 @@ kind = 308
             assert b == b"css" and b"text/css" in h,(h,b)
             h,b=exchange([b"GET /old HTTP/1.1\r\nHost: localhost\r\n\r\n"],18332)
             assert b"308 " in h and b"Location: /docs/" in h,(h,b)
+    finally:
+        p.terminate()
+        p.wait(timeout=5)
+    Path(root,"docs/start.html").write_bytes(b"custom")
+    Path(root,".visible").write_bytes(b"hidden")
+    p=subprocess.Popen([*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve()),
+        "--port=18335","--host","127.0.0.1","--index-files","start.html",
+        "--include-hidden","--compression=false","--compression-static=false",
+        "--etag=false","--cache-control-headers=false","--redirect-trailing-slash=false",
+        "--max-header-size","256","--idle-timeout","2"],cwd=root)
+    try:
+        for _ in range(100):
+            assert p.poll() is None
+            try:
+                h,b=exchange([b"GET /docs HTTP/1.1\r\nHost: localhost\r\n\r\n"],18335)
+                break
+            except ConnectionRefusedError:
+                time.sleep(.05)
+        else:
+            raise RuntimeError("settings startup timeout")
+        assert b == b"custom" and b"ETag:" not in h and b"Cache-Control:" not in h,(h,b)
+        for name,text in [("app.css",b"body{}"),("note.txt",dynamic),(".visible",b"hidden")]:
+            h,b=exchange([f"GET /{name} HTTP/1.1\r\nAccept-Encoding: gzip\r\n\r\n".encode()],18335)
+            assert b == text and b"Content-Encoding:" not in h
+        h,b=exchange([b"GET / HTTP/1.1\r\nX-Test: "+b"x"*232],18335)
+        assert b"431 Request Header" in h
     finally:
         p.terminate()
         p.wait(timeout=5)

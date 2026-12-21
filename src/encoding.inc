@@ -13,7 +13,7 @@ encend: .quad 0
 encsize: .quad 0
 encfield: .quad 0
 candidate: .quad 0
-sidepath: .zero 8300
+sidepath: .zero 66048
 encname: .asciz "Accept-Encoding:"
 encsep: .asciz " \t,;\r\n"
 gzname: .asciz "gzip"
@@ -123,6 +123,8 @@ usezst:
  P(R,zstext)
 tryside:
  S(encend)
+ L(R,sidecaron)
+ Z(nextencoding)
  P(A,sidepath)
  P(B,pathbuf)
  CALL(strcpy)

@@ -6,7 +6,7 @@ Port experimental independente em Assembly com macros do pré-processador, libc 
 
 Para uma compilação HTTP sem TLS, compile no Linux com `gcc -pthread -static src/server.S -o sws` ou no Windows com LLVM e MSVC usando `clang src/server.S -o sws.exe -lws2_32 -llegacy_stdio_definitions`. Entre em public e execute `../sws` ou `..\sws.exe`. Para binários Linux baixados, conceda permissão de execução com chmod +x. Acesse http://127.0.0.1:18089/.
 
-Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privados ou dispositivos. Experimento local sem isolamento ou validação HTTP completa. No modo HTTP, quatro threads compartilham o socket de escuta e usam buffers independentes. Cada operação de envio ou recebimento tem limite de espera de dez segundos. GET e HEAD aceitam subdiretórios e nomes ASCII simples, sem segmentos iniciados por ponto. O servidor recusa links identificados durante a verificação de cada componente. Use apenas árvores confiáveis e estáveis. A rota / usa index.html. O servidor informa Content-Length e seleciona o tipo MIME de HTML, CSS, JS, JSON, TXT, SVG, PNG, JPEG, WebP, ICO, WASM e PDF. Outras extensões usam application/octet-stream.
+Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privados ou dispositivos. Experimento local sem isolamento ou validação HTTP completa. No modo HTTP, quatro threads compartilham o socket de escuta e usam buffers independentes. Cada operação de envio ou recebimento tem limite de espera de trinta segundos por padrão. GET e HEAD aceitam subdiretórios e nomes ASCII simples, sem segmentos iniciados por ponto por padrão. O servidor recusa links identificados durante a verificação de cada componente. Use apenas árvores confiáveis e estáveis. A rota / usa index.html. O servidor informa Content-Length e seleciona o tipo MIME de HTML, CSS, JS, JSON, TXT, SVG, PNG, JPEG, WebP, ICO, WASM e PDF. Outras extensões usam application/octet-stream.
 
 ## Desenvolvimento
 
@@ -82,3 +82,9 @@ Execute `sws --root public --tls --tls-cert /caminho/cert.pem --tls-key /caminho
 ### Testes diferenciais
 
 `python tests/differential.py ./sws` compara 24 casos com a distribuição oficial v3.0.0-beta.6, conferida por SHA-256. Compara status, tamanho declarado, intervalo, codificação e corpo. Inclui sondas, diretórios, cache, arquivo gzip e intervalos malformados ou que cobrem todo o conteúdo. No Linux a referência é o executável x86-64 do hospedeiro. Os testes usam as portas 18445 e 18446. São verificações de compatibilidade parcial.
+
+### Limites configuráveis
+
+O padrão é IPv4 local (127.0.0.1). --host aceita endereços IPv4. --max-header-size aceita 1 a 65535 bytes e usa 16384 por padrão. --idle-timeout usa segundos por operação e aceita 0 para desativar. --index-files aceita um único nome simples. --maintenance-mode-status aceita 400 a 599. --include-hidden permite nomes iniciados por ponto. Não habilite essa opção em pastas com arquivos privados.
+
+Use --compression=false, --compression-static=false, --etag=false, --cache-control-headers=false e --redirect-trailing-slash=false para desativar os respectivos recursos. O leitor TOML aceita as chaves equivalentes em [general]. --version informa a versão de publicação ou dev em builds locais. Cada matriz da CI lista no resumo as opções ainda ausentes em relação ao binário oficial.

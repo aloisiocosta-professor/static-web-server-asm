@@ -5,8 +5,9 @@
 originalpath: .quad 0
 segment: .quad 0
 slashptr: .quad 0
-pathbuf: .zero 8256
-redirectbuf: .zero 8448
+pathbuf: .zero 65792
+redirectbuf: .zero 66048
+redirectsize: .quad 66048
 slashstr: .asciz "/"
 dirredirect: .asciz "HTTP/1.1 308 Permanent Redirect\r\nLocation: /%s/\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 .text
@@ -24,8 +25,13 @@ copyname:
 component:
  L(R,segment)
  BYTEAT(R)
- EQ(46,badrequest)
+ EQ(46,checkhidden)
  EQ(47,badrequest)
+ J(findslash)
+checkhidden:
+ L(R,hiddenon)
+ Z(notfound)
+findslash:
  L(A,segment)
  I(B,47)
  CALL(strchr)
@@ -111,7 +117,7 @@ directory:
  J(component)
 addindex:
  P(A,pathbuf)
- P(B,indexname)
+ L(B,indexarg)
  CALL(strcat)
  I(R,0)
  S(slashptr)
@@ -122,11 +128,25 @@ redirectdir:
  J(notfound)
 regular_redirect:
  L(A,segment)
- P(B,indexname)
+ L(B,indexarg)
  CALL(strcmp)
  EQ(0,notfound)
+ L(R,slashedon)
+ Z(appendindex)
+ J(locationreply)
+appendindex:
+ P(A,pathbuf)
+ P(B,slashstr)
+ CALL(strcat)
+ P(A,pathbuf)
+ CALL(strlen)
+ L(B,cursor)
+ ADD(R,B)
+ S(segment)
+ J(addindex)
+locationreply:
  P(A,redirectbuf)
- I(B,8448)
+ L(B,redirectsize)
  P(C,dirredirect)
  P(D,pathbuf)
  FORMAT

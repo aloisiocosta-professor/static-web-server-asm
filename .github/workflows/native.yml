@@ -13,6 +13,8 @@ permissions:
   contents: read
 jobs:
   build:
+    env:
+      SWS_VERSION: ${{ inputs.version }}
     strategy:
       fail-fast: false
       matrix:
