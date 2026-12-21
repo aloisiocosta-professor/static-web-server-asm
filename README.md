@@ -41,3 +41,7 @@ ETag fraco com tempo de modificação em nanossegundos e tamanho em hexadecimal,
 ### Diretórios e páginas HTML
 
 Uma pasta sem barra final recebe redirecionamento 308. Com barra, o arquivo é index.html. Use --page404 ou SERVER_ERROR_PAGE_404 (padrão 404.html) e --page-fallback ou SERVER_FALLBACK_PAGE para páginas relativas à raiz. O fallback para GET considera Sec-Fetch-Dest e, na ausência dele, rotas sem extensão ou com .html. A negociação por Accept ainda é parcial.
+
+### Arquivos pré-comprimidos
+
+Para app.css, mantenha o original e, opcionalmente, app.css.gz, app.css.br ou app.css.zst. O servidor seleciona o primeiro formato disponível explicitamente aceito sem parâmetros em Accept-Encoding. Entradas com q são ignoradas. Ainda não há compressão dinâmica. A resposta informa Vary e usa Cache-Control por tipo de arquivo.

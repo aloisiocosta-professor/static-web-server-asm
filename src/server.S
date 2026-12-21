@@ -25,37 +25,37 @@ endheaders: .asciz "\r\n\r\n"
 allowed: .asciz "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-."
 indexname: .asciz "index.html"
 mode: .asciz "rb"
-headerbuf: .zero 512
+headerbuf: .zero 1024
 #include "range_data.inc"
 .balign 8
 extptr: .quad 0
 html: .asciz ".html"
-okhtml: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %lld\r\n%s\r\n"
-ok: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/octet-stream\r\nContent-Length: %lld\r\n%s\r\n"
+okhtml: .asciz "Cache-Control: no-cache\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %lld\r\n%s\r\n"
+ok: .asciz "Cache-Control: no-cache\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/octet-stream\r\nContent-Length: %lld\r\n%s\r\n"
 ext_css: .asciz ".css"
-fmt_css: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/css\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_css: .asciz "Cache-Control: max-age=31536000\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/css\r\nContent-Length: %lld\r\n%s\r\n"
 ext_js: .asciz ".js"
-fmt_js: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/javascript\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_js: .asciz "Cache-Control: max-age=31536000\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/javascript\r\nContent-Length: %lld\r\n%s\r\n"
 ext_json: .asciz ".json"
-fmt_json: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_json: .asciz "Cache-Control: no-cache\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: %lld\r\n%s\r\n"
 ext_txt: .asciz ".txt"
-fmt_txt: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/plain\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_txt: .asciz "Cache-Control: no-cache\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: text/plain\r\nContent-Length: %lld\r\n%s\r\n"
 ext_svg: .asciz ".svg"
-fmt_svg: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/svg+xml\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_svg: .asciz "Cache-Control: no-cache\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/svg+xml\r\nContent-Length: %lld\r\n%s\r\n"
 ext_png: .asciz ".png"
-fmt_png: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/png\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_png: .asciz "Cache-Control: max-age=31536000\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/png\r\nContent-Length: %lld\r\n%s\r\n"
 ext_jpg: .asciz ".jpg"
-fmt_jpg: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/jpeg\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_jpg: .asciz "Cache-Control: max-age=31536000\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/jpeg\r\nContent-Length: %lld\r\n%s\r\n"
 ext_jpeg: .asciz ".jpeg"
-fmt_jpeg: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/jpeg\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_jpeg: .asciz "Cache-Control: max-age=31536000\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/jpeg\r\nContent-Length: %lld\r\n%s\r\n"
 ext_webp: .asciz ".webp"
-fmt_webp: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/webp\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_webp: .asciz "Cache-Control: max-age=31536000\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/webp\r\nContent-Length: %lld\r\n%s\r\n"
 ext_ico: .asciz ".ico"
-fmt_ico: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/x-icon\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_ico: .asciz "Cache-Control: max-age=31536000\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: image/x-icon\r\nContent-Length: %lld\r\n%s\r\n"
 ext_wasm: .asciz ".wasm"
-fmt_wasm: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/wasm\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_wasm: .asciz "Cache-Control: no-cache\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/wasm\r\nContent-Length: %lld\r\n%s\r\n"
 ext_pdf: .asciz ".pdf"
-fmt_pdf: .asciz "Accept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/pdf\r\nContent-Length: %lld\r\n%s\r\n"
+fmt_pdf: .asciz "Cache-Control: max-age=31536000\r\nAccept-Ranges: bytes\r\nConnection: close\r\nContent-Type: application/pdf\r\nContent-Length: %lld\r\n%s\r\n"
 missing: .asciz "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 invalid: .asciz "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 .text
@@ -261,11 +261,13 @@ web:
  P(R,okhtml)
 openread:
  S(remaining)
+#include "encoding.inc"
  L(A,cursor)
  P(B,mode)
  CALL(fopen)
  Z(notfound)
  S(fileptr)
+fileopened:
  L(A,fileptr)
  I(B,0)
  I(C,2)
