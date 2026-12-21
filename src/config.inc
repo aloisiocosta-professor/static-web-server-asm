@@ -130,7 +130,7 @@ readypath: .asciz "readyz"
 probeget: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: 2\r\n\r\nOK"
 probehead: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n"
 unavailable: .asciz "HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
-usage: .asciz "sws [--version] [--host IPv4] [--index-files FILE] [--max-header-size N] [--idle-timeout SEC]\n    [--maintenance-mode-status CODE] [--compression] [--compression-static] [--cache-control-headers] [--etag]\n    [--redirect-trailing-slash] [--include-hidden] [--tls --tls-cert CERT --tls-key KEY] [-w|--config-file FILE] [-d|--root DIR] [-p|--port 1..65535] [--health]\n    [--metrics] [--maintenance-mode] [--security-headers] [--cors-allow-origins *] [--page404 FILE] [--page-fallback FILE]\nEnvironment: SERVER_ROOT, SERVER_PORT, SERVER_HEALTH=true|false\nDefault: 127.0.0.1:18089, current directory"
+usage: .asciz "sws [--help] [--version] [--host IPv4] [--index-files FILE] [--max-header-size N] [--idle-timeout SEC]\n    [--maintenance-mode-status CODE] [--compression] [--compression-static] [--cache-control-headers] [--etag]\n    [--redirect-trailing-slash] [--include-hidden] [--tls --tls-cert CERT --tls-key KEY] [-w|--config-file FILE] [-d|--root DIR] [-p|--port 1..65535] [--health]\n    [--metrics] [--maintenance-mode] [--security-headers] [--cors-allow-origins *] [--page404 FILE] [--page-fallback FILE]\nEnvironment: SERVER_ROOT, SERVER_PORT, SERVER_HEALTH=true|false\nDefault: 127.0.0.1:18089, current directory"
 .text
 /* argv is null terminated on all five ABIs. Read environment first. */
  MOVE(R,B)

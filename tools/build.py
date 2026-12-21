@@ -1,5 +1,5 @@
 """Build the pinned, unmodified Mbed TLS release, then link the Assembly server."""
-import hashlib, os, platform, shutil, subprocess, sys
+import hashlib, os, platform, re, subprocess, sys
 from pathlib import Path
 
 version="mbedtls-3.6.8"
@@ -53,4 +53,7 @@ run("cmake","-S",str(folder/codec),"-B",str(defbuild),*opts,
 run("cmake","--build",str(defbuild),"--config","Release","--parallel","4")
 libs.append(str(next(defbuild.rglob("deflatestatic.lib" if windows else "libdeflate.a"))))
 flags=["-lws2_32","-lbcrypt","-llegacy_stdio_definitions"] if windows else ["-pthread","-static"]
-run(cc,"-DWITH_COMPRESSION","-DWITH_TLS","src/server.S","-o",out,*libs,*flags)
+release=os.getenv("SWS_VERSION") or "dev"
+if release != "dev" and not re.fullmatch(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)",release):
+    raise ValueError("Invalid release version")
+run(cc,f'-DSWS_VERSION="{release}"',"-DWITH_COMPRESSION","-DWITH_TLS","src/server.S","-o",out,*libs,*flags)

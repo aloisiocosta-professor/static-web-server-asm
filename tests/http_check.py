@@ -197,3 +197,29 @@ kind = 308
     finally:
         p.terminate()
         p.wait(timeout=5)
+    Path(root,"docs/start.html").write_bytes(b"custom")
+    Path(root,".visible").write_bytes(b"hidden")
+    p=subprocess.Popen([*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve()),
+        "--port=18335","--host","127.0.0.1","--index-files","start.html",
+        "--include-hidden","--compression=false","--compression-static=false",
+        "--etag=false","--cache-control-headers=false","--redirect-trailing-slash=false",
+        "--max-header-size","256","--idle-timeout","2"],cwd=root)
+    try:
+        for _ in range(100):
+            assert p.poll() is None
+            try:
+                h,b=exchange([b"GET /docs HTTP/1.1\r\nHost: localhost\r\n\r\n"],18335)
+                break
+            except ConnectionRefusedError:
+                time.sleep(.05)
+        else:
+            raise RuntimeError("settings startup timeout")
+        assert b == b"custom" and b"ETag:" not in h and b"Cache-Control:" not in h,(h,b)
+        for name,text in [("app.css",b"body{}"),("note.txt",dynamic),(".visible",b"hidden")]:
+            h,b=exchange([f"GET /{name} HTTP/1.1\r\nAccept-Encoding: gzip\r\n\r\n".encode()],18335)
+            assert b == text and b"Content-Encoding:" not in h
+        h,b=exchange([b"GET / HTTP/1.1\r\nX-Test: "+b"x"*232],18335)
+        assert b"431 Request Header" in h
+    finally:
+        p.terminate()
+        p.wait(timeout=5)
