@@ -110,7 +110,7 @@ with tempfile.TemporaryDirectory() as root:
         p.wait(timeout=5)
     settings = {**os.environ,"SERVER_ROOT":root,"SERVER_PORT":"18330",
                 "SERVER_FALLBACK_PAGE":"index.html","SERVER_ERROR_PAGE_404":"404.html",
-                "SERVER_HEALTH":"true"}
+                "SERVER_HEALTH":"true","SERVER_METRICS":"true","SERVER_CORS_ALLOW_ORIGINS":"*","SERVER_SECURITY_HEADERS":"true"}
     p = subprocess.Popen([*sys.argv[1:-1],str(Path(sys.argv[-1]).resolve())],env=settings)
     try:
         for target,dest,status,expected in [
@@ -129,6 +129,11 @@ with tempfile.TemporaryDirectory() as root:
             else:
                 raise RuntimeError("fallback startup timeout")
             assert int(h.split()[1])==status and b==expected,(target,h,b)
+            assert b"X-Content-Type-Options: nosniff" in h and b"Access-Control-Allow-Origin: *" in h
+        h,b=exchange([b"OPTIONS / HTTP/1.1\r\nOrigin: https://example.org\r\n\r\n"],18330)
+        assert b"204 No Content" in h and not b
+        h,b=exchange([b"GET /metrics HTTP/1.1\r\nHost: localhost\r\n\r\n"],18330)
+        assert b"sws_assembly_connections_total" in b and int(b.split()[-1])>=8
     finally:
         p.terminate()
         p.wait(timeout=5)

@@ -96,6 +96,7 @@ nextclient:
  CALL(accept)
  EQ(-1,fail)
  S(client)
+#include "counter.inc"
  I(R,0)
  S(fileptr)
  TIMEOUT(RCV)
@@ -137,7 +138,17 @@ method:
  I(C,6)
  CALL(strncmp)
  EQ(0,headpath)
+ L(R,corsarg)
+ Z(badrequest)
+ P(A,request)
+ P(B,optionsmethod)
+ I(C,9)
+ CALL(strncmp)
+ EQ(0,optionsreply)
  J(badrequest)
+optionsreply:
+ P(R,preflight)
+ J(header)
 incomplete:
  L(R,remaining)
  EQ(8192,badrequest)
@@ -302,6 +313,7 @@ badrequest:
  P(R,invalid)
 header:
  S(cursor)
+#include "response_fields.inc"
  L(A,cursor)
  CALL(strlen)
  J(writebuf)
