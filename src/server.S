@@ -25,9 +25,35 @@ endheaders: .asciz "\r\n\r\n"
 allowed: .asciz "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-."
 indexname: .asciz "index.html"
 mode: .asciz "rb"
+headerbuf: .zero 512
+extptr: .quad 0
 html: .asciz ".html"
-okhtml: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/html; charset=utf-8\r\n\r\n"
-ok: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/octet-stream\r\n\r\n"
+okhtml: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %lld\r\n\r\n"
+ok: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/octet-stream\r\nContent-Length: %lld\r\n\r\n"
+ext_css: .asciz ".css"
+fmt_css: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/css\r\nContent-Length: %lld\r\n\r\n"
+ext_js: .asciz ".js"
+fmt_js: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/javascript\r\nContent-Length: %lld\r\n\r\n"
+ext_json: .asciz ".json"
+fmt_json: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: %lld\r\n\r\n"
+ext_txt: .asciz ".txt"
+fmt_txt: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain\r\nContent-Length: %lld\r\n\r\n"
+ext_svg: .asciz ".svg"
+fmt_svg: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/svg+xml\r\nContent-Length: %lld\r\n\r\n"
+ext_png: .asciz ".png"
+fmt_png: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/png\r\nContent-Length: %lld\r\n\r\n"
+ext_jpg: .asciz ".jpg"
+fmt_jpg: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/jpeg\r\nContent-Length: %lld\r\n\r\n"
+ext_jpeg: .asciz ".jpeg"
+fmt_jpeg: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/jpeg\r\nContent-Length: %lld\r\n\r\n"
+ext_webp: .asciz ".webp"
+fmt_webp: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/webp\r\nContent-Length: %lld\r\n\r\n"
+ext_ico: .asciz ".ico"
+fmt_ico: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: image/x-icon\r\nContent-Length: %lld\r\n\r\n"
+ext_wasm: .asciz ".wasm"
+fmt_wasm: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/wasm\r\nContent-Length: %lld\r\n\r\n"
+ext_pdf: .asciz ".pdf"
+fmt_pdf: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/pdf\r\nContent-Length: %lld\r\n\r\n"
 missing: .asciz "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 invalid: .asciz "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 .text
@@ -144,14 +170,99 @@ openfile:
  I(B,46)
  CALL(strrchr)
  Z(binary)
+ S(extptr)
 #if defined(__x86_64__) || defined(_M_X64)
  mov A,R
 #endif
  P(B,html)
  CALL(strcmp)
  EQ(0,web)
+ L(A,extptr)
+ P(B,ext_css)
+ CALL(strcmp)
+ EQ(0,type_css)
+ L(A,extptr)
+ P(B,ext_js)
+ CALL(strcmp)
+ EQ(0,type_js)
+ L(A,extptr)
+ P(B,ext_json)
+ CALL(strcmp)
+ EQ(0,type_json)
+ L(A,extptr)
+ P(B,ext_txt)
+ CALL(strcmp)
+ EQ(0,type_txt)
+ L(A,extptr)
+ P(B,ext_svg)
+ CALL(strcmp)
+ EQ(0,type_svg)
+ L(A,extptr)
+ P(B,ext_png)
+ CALL(strcmp)
+ EQ(0,type_png)
+ L(A,extptr)
+ P(B,ext_jpg)
+ CALL(strcmp)
+ EQ(0,type_jpg)
+ L(A,extptr)
+ P(B,ext_jpeg)
+ CALL(strcmp)
+ EQ(0,type_jpeg)
+ L(A,extptr)
+ P(B,ext_webp)
+ CALL(strcmp)
+ EQ(0,type_webp)
+ L(A,extptr)
+ P(B,ext_ico)
+ CALL(strcmp)
+ EQ(0,type_ico)
+ L(A,extptr)
+ P(B,ext_wasm)
+ CALL(strcmp)
+ EQ(0,type_wasm)
+ L(A,extptr)
+ P(B,ext_pdf)
+ CALL(strcmp)
+ EQ(0,type_pdf)
 binary:
  P(R,ok)
+ J(openread)
+type_css:
+ P(R,fmt_css)
+ J(openread)
+type_js:
+ P(R,fmt_js)
+ J(openread)
+type_json:
+ P(R,fmt_json)
+ J(openread)
+type_txt:
+ P(R,fmt_txt)
+ J(openread)
+type_svg:
+ P(R,fmt_svg)
+ J(openread)
+type_png:
+ P(R,fmt_png)
+ J(openread)
+type_jpg:
+ P(R,fmt_jpg)
+ J(openread)
+type_jpeg:
+ P(R,fmt_jpeg)
+ J(openread)
+type_webp:
+ P(R,fmt_webp)
+ J(openread)
+type_ico:
+ P(R,fmt_ico)
+ J(openread)
+type_wasm:
+ P(R,fmt_wasm)
+ J(openread)
+type_pdf:
+ P(R,fmt_pdf)
  J(openread)
 web:
  P(R,okhtml)
@@ -162,9 +273,44 @@ openread:
  CALL(fopen)
  Z(notfound)
  S(fileptr)
- L(R,remaining)
+ L(A,fileptr)
+ I(B,0)
+ I(C,2)
+#ifdef _WIN32
+ CALL(_fseeki64)
+#else
+ CALL(fseek)
+#endif
+ EQ(0,measure)
+ J(notfound)
+measure:
+ L(A,fileptr)
+#ifdef _WIN32
+ CALL(_ftelli64)
+#else
+ CALL(ftell)
+#endif
+ S(cursor)
+ L(A,fileptr)
+ CALL(rewind)
+ P(A,headerbuf)
+ I(B,512)
+ L(C,remaining)
+ L(D,cursor)
+#if defined(__x86_64__) && !defined(_WIN32)
+ xor eax,eax
+#endif
+#ifdef _WIN32
+ CALL(_snprintf)
+#else
+ CALL(snprintf)
+#endif
+ BAD(done)
+ P(R,headerbuf)
  J(header)
 notfound:
+ I(R,1)
+ S(headonly)
  P(R,missing)
  J(header)
 badrequest:

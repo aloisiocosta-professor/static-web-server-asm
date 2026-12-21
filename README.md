@@ -4,14 +4,20 @@ Port experimental independente em Assembly com macros do pré-processador, libc 
 
 ## Execução local
 
-Compile no Linux com `gcc -static src/server.S -o sws` ou no Windows com LLVM e MSVC usando `clang src/server.S -o sws.exe -lws2_32`. Entre em public e execute `../sws` ou `..\sws.exe`. Para binários Linux baixados, conceda permissão de execução com chmod +x. Acesse http://127.0.0.1:18089/.
+Compile no Linux com `gcc -static src/server.S -o sws` ou no Windows com LLVM e MSVC usando `clang src/server.S -o sws.exe -lws2_32 -llegacy_stdio_definitions`. Entre em public e execute `../sws` ou `..\sws.exe`. Para binários Linux baixados, conceda permissão de execução com chmod +x. Acesse http://127.0.0.1:18089/.
 
-Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privados ou dispositivos. Experimento local sequencial, sem TLS, isolamento, timeout ou validação HTTP completa. Uma conexão lenta bloqueia as demais. GET e HEAD aceitam arquivos na raiz com nomes ASCII simples. A rota / usa index.html. HTML e dados binários são os dois tipos disponíveis.
+Use apenas uma pasta dedicada com arquivos públicos, sem links, arquivos privados ou dispositivos. Experimento local sequencial, sem TLS, isolamento, timeout ou validação HTTP completa. Uma conexão lenta bloqueia as demais. GET e HEAD aceitam arquivos na raiz com nomes ASCII simples. A rota / usa index.html. O servidor informa Content-Length e seleciona o tipo MIME de HTML, CSS, JS, JSON, TXT, SVG, PNG, JPEG, WebP, ICO, WASM e PDF. Outras extensões usam application/octet-stream.
 
 ## Desenvolvimento
 
 O arquivo src/abi.h adapta registradores e chamadas. src/server.S implementa o ciclo de conexão, leitura, seleção do arquivo e envio em blocos de 16 KiB. Execute python tests/http_check.py ./sws com a porta livre. A CI usa Windows x64 e ARM64, Linux x64 e QEMU para Linux ARM64 e RISC-V 64. Windows RISC-V aguarda plataforma e ferramentas compatíveis.
 
-Abra PR para main. Em Actions → Native → Run workflow, selecione main e informe uma tag inédita como v0.1.0. Após os testes, o workflow publica os cinco binários e SHA256SUMS. Mudanças incompatíveis, recursos e correções seguem SemVer. Acompanhe as lacunas nas [issues](../../issues).
+Abra PR para main. Em Actions → Native → Run workflow, selecione main e informe uma tag inédita como v0.1.0. Após os testes, o workflow publica os cinco binários e SHA256SUMS. Mudanças incompatíveis, recursos e correções seguem SemVer. Acompanhe as lacunas nas [issues](https://github.com/aloisiocosta-professor/static-web-server-asm/issues).
 
 [GitIngest](https://gitingest.com/aloisiocosta-professor/static-web-server-asm) · [GitReverse](https://www.gitreverse.com/aloisiocosta-professor/static-web-server-asm) · [GitDiagram](https://gitdiagram.com/aloisiocosta-professor/static-web-server-asm)
+
+[Quadro de acompanhamento](https://github.com/users/aloisiocosta-professor/projects/7) · [CI](https://github.com/aloisiocosta-professor/static-web-server-asm/actions) · [Binários](https://github.com/aloisiocosta-professor/static-web-server-asm/releases)
+
+## Revisão de paridade
+
+A cada versão, confira a [issue de auditoria](https://github.com/aloisiocosta-professor/static-web-server-asm/issues/8). Compare a árvore extraída com GitIngest, os requisitos reconstruídos pelo GitReverse e os componentes do GitDiagram com o código e os testes. O mapa inicial do GitDiagram descreve cinco componentes e seis conexões com base na documentação. Ele não verifica as instruções Assembly.
