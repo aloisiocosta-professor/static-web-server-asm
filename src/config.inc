@@ -1,5 +1,9 @@
 .data
 .balign 8
+tlson: .quad 0
+tlsarg: .quad 0
+certarg: .quad 0
+keyarg: .quad 0
 configarg: .quad 0
 argptr: .quad 0
 argvalue: .quad 0
@@ -34,6 +38,13 @@ optfallback: .asciz "--page-fallback"
 opterror: .asciz "--page404"
 envfallback: .asciz "SERVER_FALLBACK_PAGE"
 enverror: .asciz "SERVER_ERROR_PAGE_404"
+opttls: .asciz "--tls"
+shorttls: .asciz "-t"
+optcert: .asciz "--tls-cert"
+optkey: .asciz "--tls-key"
+envtls: .asciz "SERVER_TLS"
+envcert: .asciz "SERVER_TLS_CERT"
+envkey: .asciz "SERVER_TLS_KEY"
 optconfig: .asciz "--config-file"
 shortconfig: .asciz "-w"
 envconfig: .asciz "SERVER_CONFIG_FILE"
@@ -54,11 +65,20 @@ readypath: .asciz "readyz"
 probeget: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: 2\r\n\r\nOK"
 probehead: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n"
 unavailable: .asciz "HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
-usage: .asciz "sws [-w|--config-file FILE] [-d|--root DIR] [-p|--port 1..65535] [--health]\n    [--metrics] [--maintenance-mode] [--security-headers] [--cors-allow-origins *] [--page404 FILE] [--page-fallback FILE]\nEnvironment: SERVER_ROOT, SERVER_PORT, SERVER_HEALTH=true|false\nDefault: 127.0.0.1:18089, current directory"
+usage: .asciz "sws [--tls --tls-cert CERT --tls-key KEY] [-w|--config-file FILE] [-d|--root DIR] [-p|--port 1..65535] [--health]\n    [--metrics] [--maintenance-mode] [--security-headers] [--cors-allow-origins *] [--page404 FILE] [--page-fallback FILE]\nEnvironment: SERVER_ROOT, SERVER_PORT, SERVER_HEALTH=true|false\nDefault: 127.0.0.1:18089, current directory"
 .text
 /* argv is null terminated on all five ABIs. Read environment first. */
  MOVE(R,B)
  S(argptr)
+ P(A,envtls)
+ CALL(getenv)
+ S(tlsarg)
+ P(A,envcert)
+ CALL(getenv)
+ S(certarg)
+ P(A,envkey)
+ CALL(getenv)
+ S(keyarg)
  P(A,envconfig)
  CALL(getenv)
  S(configarg)
@@ -101,6 +121,10 @@ nextarg:
  OPTION(optcors,setcors)
  OPTION(optfallback,setfallback)
  OPTION(opterror,seterror)
+ OPTION(opttls,settls)
+ OPTION(shorttls,settls)
+ OPTION(optcert,setcert)
+ OPTION(optkey,setkey)
  OPTION(optconfig,setconfig)
  OPTION(shortconfig,setconfig)
  OPTION(optroot,setroot)
@@ -135,6 +159,16 @@ setfallback:
  J(valuearg)
 seterror:
  P(R,errorarg)
+ J(valuearg)
+settls:
+ P(R,trueval)
+ S(tlsarg)
+ J(nextarg)
+setcert:
+ P(R,certarg)
+ J(valuearg)
+setkey:
+ P(R,keyarg)
  J(valuearg)
 setconfig:
  P(R,configarg)

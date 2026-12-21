@@ -144,6 +144,9 @@ cfgdispatch:
  J(invalidargs)
 cfgscalar:
 #define SCALAR(key,label) L(A,cfgkey) ; P(B,key+2) ; CALL(strcmp) ; EQ(0,label)
+ SCALAR(opttls,ctls)
+ SCALAR(optcert,ccert)
+ SCALAR(optkey,ckey)
  SCALAR(optroot,croot)
  SCALAR(optport,cport)
  SCALAR(opthealth,chealth)
@@ -155,6 +158,12 @@ cfgscalar:
  SCALAR(opterror,cerror)
  J(invalidargs)
 #define APPLY(slot) L(R,cfgval) ; S(slot) ; J(cfgcontinue)
+ctls:
+ APPLY(tlsarg)
+ccert:
+ APPLY(certarg)
+ckey:
+ APPLY(keyarg)
 croot:
  APPLY(rootarg)
 cport:
