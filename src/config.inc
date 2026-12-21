@@ -1,5 +1,6 @@
 .data
 .balign 8
+configarg: .quad 0
 argptr: .quad 0
 argvalue: .quad 0
 destination: .quad 0
@@ -33,6 +34,9 @@ optfallback: .asciz "--page-fallback"
 opterror: .asciz "--page404"
 envfallback: .asciz "SERVER_FALLBACK_PAGE"
 enverror: .asciz "SERVER_ERROR_PAGE_404"
+optconfig: .asciz "--config-file"
+shortconfig: .asciz "-w"
+envconfig: .asciz "SERVER_CONFIG_FILE"
 optroot: .asciz "--root"
 optport: .asciz "--port"
 opthealth: .asciz "--health"
@@ -50,11 +54,14 @@ readypath: .asciz "readyz"
 probeget: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: 2\r\n\r\nOK"
 probehead: .asciz "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n"
 unavailable: .asciz "HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
-usage: .asciz "sws [-d|--root DIR] [-p|--port 1..65535] [--health]\n    [--metrics] [--maintenance-mode] [--security-headers] [--cors-allow-origins *] [--page404 FILE] [--page-fallback FILE]\nEnvironment: SERVER_ROOT, SERVER_PORT, SERVER_HEALTH=true|false\nDefault: 127.0.0.1:18089, current directory"
+usage: .asciz "sws [-w|--config-file FILE] [-d|--root DIR] [-p|--port 1..65535] [--health]\n    [--metrics] [--maintenance-mode] [--security-headers] [--cors-allow-origins *] [--page404 FILE] [--page-fallback FILE]\nEnvironment: SERVER_ROOT, SERVER_PORT, SERVER_HEALTH=true|false\nDefault: 127.0.0.1:18089, current directory"
 .text
 /* argv is null terminated on all five ABIs. Read environment first. */
  MOVE(R,B)
  S(argptr)
+ P(A,envconfig)
+ CALL(getenv)
+ S(configarg)
  P(A,envmetrics)
  CALL(getenv)
  S(metricsarg)
@@ -94,6 +101,8 @@ nextarg:
  OPTION(optcors,setcors)
  OPTION(optfallback,setfallback)
  OPTION(opterror,seterror)
+ OPTION(optconfig,setconfig)
+ OPTION(shortconfig,setconfig)
  OPTION(optroot,setroot)
  OPTION(shortroot,setroot)
  OPTION(optport,setport)
@@ -127,6 +136,9 @@ setfallback:
 seterror:
  P(R,errorarg)
  J(valuearg)
+setconfig:
+ P(R,configarg)
+ J(valuearg)
 setroot:
  P(R,rootarg)
  J(valuearg)
@@ -140,6 +152,7 @@ valuearg:
  STOREPTR(B)
  J(nextarg)
 configure:
+#include "toml.inc"
  L(R,metricsarg)
  Z(metricsvalid)
  L(A,metricsarg)
